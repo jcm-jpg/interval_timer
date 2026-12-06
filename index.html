@@ -1,0 +1,3290 @@
+<!DOCTYPE html>
+<html lang="ko" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" id="metaThemeColor" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>인터벌 카운터&amp;타이머</title>
+  <!-- Pretendard & Inter Fonts -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* 숫자 입력 기본 스피너 제거 */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+    button, [role="button"], .no-select {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .safe-top {
+      padding-top: max(0.5rem, env(safe-area-inset-top));
+    }
+    .safe-bottom {
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
+    .ring-transition {
+      transition: stroke 0.28s ease, filter 0.28s ease;
+    }
+    /* 스와이프 뷰페이저 패널 스크롤 */
+    .pager-panel {
+      width: 25%;
+      height: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+    }
+    /* 홈 & 타이머 화면 스크롤바 완전 제거 및 한 화면 맞춤 */
+    .screen-fit-no-scroll {
+      overflow: hidden !important;
+      scrollbar-width: none !important;
+      -ms-overflow-style: none !important;
+    }
+    .screen-fit-no-scroll::-webkit-scrollbar,
+    .no-scrollbar::-webkit-scrollbar {
+      width: 0 !important;
+      height: 0 !important;
+      display: none !important;
+    }
+    .no-scrollbar {
+      scrollbar-width: none !important;
+      -ms-overflow-style: none !important;
+    }
+    .pager-track-anim {
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    /* 드래그 앤 드롭 시각 피드백 */
+    .routine-card.dragging {
+      opacity: 0.45;
+      transform: scale(0.98);
+    }
+    .routine-card.drag-over {
+      border-color: #6366f1 !important;
+      box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.35);
+    }
+    /* 볼륨 슬라이더 커스텀 */
+    input[type="range"] {
+      accent-color: #6366f1;
+    }
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.3);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-slate-200 dark:bg-slate-950 text-slate-900 dark:text-slate-100 h-[100dvh] overflow-hidden font-sans antialiased transition-colors duration-200">
+
+  <!-- ========================================================= -->
+  <!-- 안드로이드 스마트폰 앱 쉘 (모바일 100%, 데스크톱 440px 프레임) -->
+  <!-- ========================================================= -->
+  <div id="appShell" class="w-full sm:max-w-[440px] mx-auto h-[100dvh] bg-slate-100 dark:bg-[#0f172a] sm:shadow-2xl sm:border-x border-slate-200/80 dark:border-slate-800/80 flex flex-col relative overflow-hidden">
+
+    <!-- ======================================================= -->
+    <!-- 1. 상단 헤더 (스톱워치·인터벌 로고 + 앱 이름 + ⚙️ 설정)  -->
+    <!-- ======================================================= -->
+    <header class="shrink-0 z-30 safe-top bg-white/90 dark:bg-[#0f172a]/90 backdrop-blur-xl border-b border-slate-200/80 dark:border-slate-800/80 px-3.5 pb-2">
+      <div class="flex items-center justify-between gap-2 pt-1">
+        <!-- 좌측: 인터벌 카운터&타이머 로고 + 타이틀 + 활성 상태 도트 -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 via-indigo-500 to-emerald-500 ring-1 ring-white/20 flex items-center justify-center shadow-md shadow-indigo-500/25 shrink-0">
+            <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9.5 2h5" stroke="currentColor" stroke-width="2.1"></path>
+              <path d="M12 2v2" stroke="currentColor" stroke-width="2.1"></path>
+              <path d="M18.2 6l1.4-1.4" stroke="currentColor" stroke-width="2.1"></path>
+              <circle cx="12" cy="13" r="8" stroke="currentColor" stroke-width="2.1"></circle>
+              <path d="M12 8a5 5 0 0 1 4.5 2.8" stroke="#a7f3d0" stroke-width="2"></path>
+              <path d="M12 9.5V13l2.5 1.6" stroke="currentColor" stroke-width="2.2"></path>
+            </svg>
+          </div>
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="headerAppTitle" class="text-sm sm:text-[15px] font-extrabold tracking-tight bg-gradient-to-r from-slate-900 to-slate-600 dark:from-white dark:to-slate-200 bg-clip-text text-transparent truncate">인터벌 카운터&amp;타이머</span>
+            <span id="headerStatusPill" class="shrink-0 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-slate-200/70 dark:bg-slate-800/90 border border-slate-300/60 dark:border-slate-700/70 text-[10px] font-bold text-slate-600 dark:text-slate-300">
+              <span id="headerStatusDot" class="w-2 h-2 rounded-full bg-indigo-500"></span>
+              <span id="headerStatusText">대기 중</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- 우측: 설정 기어 버튼 (⚙️) -->
+        <button id="btnOpenSettings" type="button" aria-label="Settings"
+          class="w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200 transition active:scale-95">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ======================================================= -->
+    <!-- 2. 4패널 손가락 스와이프 ViewPager 컨테이너               -->
+    <!-- ======================================================= -->
+    <div id="pagerViewport" class="flex-1 min-h-0 relative overflow-hidden">
+      <div id="pagerTrack" class="flex w-[400%] h-full pager-track-anim will-change-transform" style="transform: translate3d(0%, 0, 0);">
+
+        <!-- =================================================== -->
+        <!-- PANEL 0: 홈 (스크롤바 없는 한 화면 맞춤: 즐겨찾기+시작) -->
+        <!-- =================================================== -->
+        <section id="panelHome" class="pager-panel screen-fit-no-scroll px-3 py-2 flex flex-col gap-2 h-full min-h-0">
+
+          <!-- 상단 통합 ★ 즐겨찾기 2열 컴팩트 프리셋 그리드 -->
+          <div class="rounded-2xl bg-white dark:bg-[#1e293b]/95 border border-slate-200/90 dark:border-slate-700/60 shadow-sm p-2.5 flex flex-col gap-1.5 shrink-0">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <span class="text-amber-400 text-xs leading-none">★</span>
+                <h2 id="lblHomeFavTitle" class="text-xs font-extrabold text-slate-800 dark:text-slate-100">즐겨찾기</h2>
+                <span id="homeFavCount" class="px-1.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 text-[10px] font-bold tabular-nums">0</span>
+              </div>
+              <button id="btnHomeManageFav" type="button"
+                class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-[10px] font-bold transition active:scale-95">
+                <span id="lblHomeManageFav">저장 목록 관리 →</span>
+              </button>
+            </div>
+
+            <!-- 2열 프리셋 카드 그리드 (최대 2줄 높이 고정, 스크롤바 비노출) -->
+            <div id="homeFavGrid" class="grid grid-cols-2 gap-1.5 max-h-[96px] overflow-y-auto no-scrollbar"></div>
+
+            <!-- 비어있을 때 -->
+            <div id="homeFavEmpty" class="hidden py-2 px-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-dashed border-slate-300 dark:border-slate-700 text-center">
+              <p id="lblHomeFavEmpty" class="text-[10px] text-slate-500 dark:text-slate-400 leading-snug">
+                [저장] 탭에서 ☆ 별표를 눌러 자주 쓰는 카운터·타이머를 즐겨찾기에 등록해보세요.
+              </p>
+            </div>
+          </div>
+
+          <!-- 메인 액티브 워크아웃 스타트 카드 (남은 세로 영역에 자동 맞춤) -->
+          <div id="homeWorkoutCard" class="flex-1 min-h-0 rounded-3xl bg-white dark:bg-[#1e293b] border border-slate-200/90 dark:border-slate-700/70 shadow-lg dark:shadow-indigo-950/30 px-3 py-2.5 flex flex-col justify-between items-center gap-1 relative overflow-hidden transition-all duration-300">
+            <!-- 페이즈 배경 글로우 -->
+            <div id="homeAmbientGlow" class="pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2 w-64 h-36 rounded-full bg-indigo-500/20 blur-3xl transition-colors duration-500"></div>
+
+            <!-- 상단 영역: 모드 스위치 + 상태 배지 -->
+            <div class="w-full flex flex-col gap-1.5 shrink-0 relative z-10">
+              <div class="w-full flex items-center justify-between gap-2">
+                <div role="group" aria-label="Workout Mode Switch" class="inline-flex p-0.5 rounded-xl bg-slate-100 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800">
+                  <button id="btnModeCounter" type="button"
+                    class="px-2.5 py-1 rounded-lg text-xs font-extrabold transition bg-indigo-500 text-white shadow-sm">
+                    <span id="lblModeSwitchCounter">카운터</span>
+                  </button>
+                  <button id="btnModeTimer" type="button"
+                    class="px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-500 dark:text-slate-400">
+                    <span id="lblModeSwitchTimer">타이머</span>
+                  </button>
+                </div>
+
+                <div class="flex items-center gap-1.5">
+                  <span id="homeWakeBadge" class="hidden items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/25 text-[10px] font-bold">
+                    ☀ <span id="lblWakeOn">화면 켜짐</span>
+                  </span>
+                  <div class="px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 text-xs font-bold tabular-nums">
+                    <span id="homeCurrentSet" class="text-indigo-600 dark:text-indigo-400">1</span>
+                    <span class="text-slate-400 mx-0.5">/</span>
+                    <span id="homeTotalSets">3</span>
+                    <span id="lblHomeSetUnit" class="text-slate-500 dark:text-slate-400 font-semibold ml-0.5">세트</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 상태 배지 + 세부설정 바로가기 칩 -->
+              <div class="w-full flex items-center justify-between gap-2">
+                <span id="homePhaseBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-500/30 shrink-0">
+                  <span id="homePhaseDot" class="w-2 h-2 rounded-full bg-indigo-500"></span>
+                  <span id="homePhaseLabel">대기 중</span>
+                </span>
+
+                <button id="btnJumpToConfig" type="button"
+                  class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/90 dark:hover:bg-slate-700/90 border border-slate-200/80 dark:border-slate-700 text-[10px] sm:text-[11px] font-bold text-slate-700 dark:text-slate-200 truncate max-w-[215px] transition active:scale-95">
+                  <span id="homeSpecChipText" class="truncate tabular-nums">12회 · 2.5초 · 휴식 30초 × 3세트</span>
+                  <span class="text-indigo-500 dark:text-indigo-400 shrink-0">✎</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 중앙 반응형 원형 SVG 프로그레스 링 (가용 영역 내 최대 정사각형으로 자동 확대) -->
+            <div id="homeRingStage" class="flex-1 min-h-0 w-full relative flex items-center justify-center z-10 overflow-visible">
+              <div id="homeRingBox" style="--ring-size: 260px;" class="absolute aspect-square max-w-full max-h-full flex items-center justify-center select-none">
+                <svg class="w-full h-full -rotate-90 overflow-visible" viewBox="0 0 240 240">
+                  <!-- 바깥 메인 링 트랙 (반지름 확대로 여백 최소화) -->
+                  <circle cx="120" cy="120" r="112" fill="none" stroke-width="11"
+                    class="stroke-slate-200 dark:stroke-slate-800" />
+                  <circle id="homeOuterRing" cx="120" cy="120" r="112" fill="none" stroke-width="11"
+                    stroke-linecap="round"
+                    stroke-dasharray="703.72"
+                    stroke-dashoffset="703.72"
+                    style="filter: drop-shadow(0 0 9px rgba(99, 102, 241, 0.48));"
+                    class="stroke-indigo-500 ring-transition" />
+
+                  <!-- 안쪽 템포 링 트랙 (카운터 전용) -->
+                  <circle id="homeInnerTrack" cx="120" cy="120" r="93" fill="none" stroke-width="6.5"
+                    class="stroke-slate-200/80 dark:stroke-slate-800/90" />
+                  <circle id="homeInnerRing" cx="120" cy="120" r="93" fill="none" stroke-width="6.5"
+                    stroke-linecap="round"
+                    stroke-dasharray="584.34"
+                    stroke-dashoffset="584.34"
+                    class="stroke-emerald-400 ring-transition" />
+                </svg>
+
+                <!-- 중앙 숫자/타이머 표시 (링 크기에 비례하여 자동 스케일 업) -->
+                <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-4">
+                  <span id="homeRingTop"
+                    style="font-size: clamp(11px, calc(var(--ring-size, 240px) * 0.048), 16px);"
+                    class="font-semibold text-slate-500 dark:text-slate-400 tracking-wide tabular-nums mb-1 truncate max-w-[74%]">
+                    2.5초 간격 템포
+                  </span>
+                  <div class="flex items-baseline justify-center gap-1.5 tabular-nums">
+                    <span id="homeRingMain"
+                      style="font-size: clamp(2.4rem, calc(var(--ring-size, 240px) * 0.2), 4.85rem);"
+                      class="font-extrabold tracking-tight text-slate-900 dark:text-white leading-none">0</span>
+                    <span id="homeRingUnit"
+                      style="font-size: clamp(1rem, calc(var(--ring-size, 240px) * 0.082), 1.85rem);"
+                      class="font-bold text-slate-400 dark:text-slate-400">/ 12</span>
+                  </div>
+                  <span id="homeRingBottom"
+                    style="font-size: clamp(10px, calc(var(--ring-size, 240px) * 0.044), 15px);"
+                    class="mt-2 px-3 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800/90 font-semibold text-slate-600 dark:text-slate-300 tabular-nums">
+                    총 예상 02:33
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 하단 진행률 바 + 메인 컨트롤 버튼 -->
+            <div class="w-full flex flex-col gap-2.5 shrink-0 relative z-10">
+              <div class="w-full">
+                <div class="flex items-center justify-between text-[10px] sm:text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1 tabular-nums">
+                  <span id="homeProgressLeft">누적 0 / 36회</span>
+                  <span id="homeProgressRight">남은 시간 02:33</span>
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                  <div id="homeOverallBar" class="h-full rounded-full bg-gradient-to-r from-indigo-500 to-emerald-400 transition-all duration-150" style="width: 0%"></div>
+                </div>
+              </div>
+
+              <div class="w-full flex items-center justify-between gap-2">
+                <button id="homeBtnReset" type="button" title="Reset"
+                  class="w-11 h-11 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center transition active:scale-95 shrink-0">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                    <path d="M3 3v5h5"></path>
+                  </svg>
+                </button>
+
+                <button id="homeBtnPrev" type="button" title="Previous"
+                  class="w-11 h-11 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center transition active:scale-95 shrink-0">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="19 20 9 12 19 4 19 20"></polygon>
+                    <line x1="5" y1="19" x2="5" y2="5"></line>
+                  </svg>
+                </button>
+
+                <button id="homeBtnStartPause" type="button"
+                  class="flex-1 h-12 rounded-2xl bg-indigo-500 hover:bg-indigo-600 text-white text-sm sm:text-base font-extrabold tracking-wide shadow-lg shadow-indigo-500/35 flex items-center justify-center gap-2 transition active:scale-[0.98]">
+                  <span id="homeBtnStartIcon">▶</span>
+                  <span id="homeBtnStartLabel">시작</span>
+                </button>
+
+                <button id="homeBtnNext" type="button" title="Next"
+                  class="w-11 h-11 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center transition active:scale-95 shrink-0">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="5 4 15 12 5 20 5 4"></polygon>
+                    <line x1="19" y1="5" x2="19" y2="19"></line>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================== -->
+        <!-- PANEL 1: 카운터 (인터벌 카운터 세부 설정 화면)          -->
+        <!-- =================================================== -->
+        <section id="panelCounter" class="pager-panel px-3.5 pt-3.5 pb-6 flex flex-col gap-3.5">
+          <!-- 상단 실시간 요약 배너 -->
+          <div class="rounded-3xl bg-gradient-to-br from-indigo-500 to-indigo-600 text-white p-4 shadow-lg shadow-indigo-500/25 shrink-0">
+            <div class="flex items-center justify-between">
+              <span id="lblIcBannerTag" class="px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-bold">인터벌 카운터 설정</span>
+              <span id="icBannerSpec" class="text-xs font-bold text-indigo-100 tabular-nums">12회 × 3세트</span>
+            </div>
+            <div class="grid grid-cols-2 gap-3 mt-3 pt-3 border-t border-white/15">
+              <div>
+                <p id="lblIcSummaryReps" class="text-[11px] text-indigo-100 font-semibold">총 목표 횟수</p>
+                <p id="icSummaryTotalReps" class="text-2xl font-extrabold tabular-nums mt-0.5">36회</p>
+              </div>
+              <div class="text-right">
+                <p id="lblIcSummaryTime" class="text-[11px] text-indigo-100 font-semibold">총 예상 소요 시간</p>
+                <p id="icSummaryTotalTime" class="text-2xl font-extrabold tabular-nums mt-0.5">02:33</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 카운터 세부 설정 스테퍼 카드 -->
+          <div id="icSettingsCard" class="rounded-3xl bg-white dark:bg-[#1e293b] border border-slate-200/90 dark:border-slate-700/70 shadow-sm p-4 flex flex-col gap-2.5 shrink-0 transition-opacity">
+            <div class="flex items-center justify-between pb-1">
+              <h3 id="lblIcSettingsHeading" class="text-sm font-extrabold text-slate-900 dark:text-white">카운터 세부 설정</h3>
+              <span id="icRunningLockHint" class="hidden text-[11px] font-bold text-amber-500">운동 중에는 설정이 잠깁니다</span>
+            </div>
+
+            <!-- 1) 목표 횟수 (1~999) -->
+            <div class="flex items-center justify-between p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800">
+              <label id="lblIcTarget" for="icInputTarget" class="text-xs font-bold text-slate-700 dark:text-slate-200 pl-1">목표 횟수</label>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-stepper="ic" data-target="icInputTarget" data-delta="-1"
+                  class="w-11 h-11 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-lg font-bold text-slate-700 dark:text-slate-200 active:bg-indigo-500 active:text-white transition">−</button>
+                <div class="flex items-baseline justify-center min-w-[74px]">
+                  <input id="icInputTarget" type="number" inputmode="numeric" min="1" max="999" value="12"
+                    class="w-12 text-center bg-transparent text-base font-extrabold tabular-nums focus:outline-none" />
+                  <span id="unitIcReps" class="text-xs font-semibold text-slate-500 dark:text-slate-400">회</span>
+                </div>
+                <button type="button" data-stepper="ic" data-target="icInputTarget" data-delta="1"
+                  class="w-11 h-11 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-lg font-bold text-slate-700 dark:text-slate-200 active:bg-indigo-500 active:text-white transition">+</button>
+              </div>
+            </div>
+
+            <!-- 2) 카운트 간격 (0.5초 단위) -->
+            <div class="flex items-center justify-between p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800">
+              <label id="lblIcInterval" for="icInputInterval" class="text-xs font-bold text-slate-700 dark:text-slate-200 pl-1">카운트 간격</label>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-stepper="ic" data-target="icInputInterval" data-delta="-0.5"
+                  class="w-11 h-11 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-lg font-bold text-slate-700 dark:text-slate-200 active:bg-indigo-500 active:text-white transition">−</button>
+                <div class="flex items-baseline justify-center min-w-[74px]">
+                  <input id="icInputInterval" type="number" inputmode="decimal" min="0.5" max="60" step="0.5" value="2.5"
+                    class="w-12 text-center bg-transparent text-base font-extrabold tabular-nums focus:outline-none" />
+                  <span id="unitIcSec1" class="text-xs font-semibold text-slate-500 dark:text-slate-400">초</span>
+                </div>
+                <button type="button" data-stepper="ic" data-target="icInputInterval" data-delta="0.5"
+                  class="w-11 h-11 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-lg font-bold text-slate-700 dark:text-slate-200 active:bg-indigo-500 active:text-white transition">+</button>
+              </div>
+            </div>
+
+            <!-- 3) 세트 간 휴식 (초) -->
+            <div class="flex items-center justify-between p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800">
+              <label id="lblIcRest" for="icInputRest" class="text-xs font-bold text-slate-700 dark:text-slate-200 pl-1">세트 간 휴식</label>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-stepper="ic" data-target="icInputRest" data-delta="-5"
+                  class="w-11 h-11 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-lg font-bold text-slate-700 dark:text-slate-200 active:bg-indigo-500 active:text-white transition">−</button>
+                <div class="flex items-baseline justify-center min-w-[74px]">
+                  <input id="icInputRest" type="number" inputmode="numeric" min="0" max="600" step="1" value="30"
+                    class="w-12 text-center bg-transparent text-base font-extrabold tabular-nums focus:outline-none" />
+                  <span id="unitIcSec2" class="text-xs font-semibold text-slate-500 dark:text-slate-400">초</span>
+                </div>
+                <button type="button" data-stepper="ic" data-target="icInputRest" data-delta="5"
+                  class="w-11 h-11 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-lg font-bold text-slate-700 dark:text-slate-200 active:bg-indigo-500 active:text-white transition">+</button>
+              </div>
+            </div>
+
+            <!-- 4) 반복 세트 -->
+            <div class="flex items-center justify-between p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800">
+              <label id="lblIcSets" for="icInputSets" class="text-xs font-bold text-slate-700 dark:text-slate-200 pl-1">반복 세트</label>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-stepper="ic" data-target="icInputSets" data-delta="-1"
+                  class="w-11 h-11 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-lg font-bold text-slate-700 dark:text-slate-200 active:bg-indigo-500 active:text-white transition">−</button>
+                <div class="flex items-baseline justify-center min-w-[74px]">
+                  <input id="icInputSets" type="number" inputmode="numeric" min="1" max="99" step="1" value="3"
+                    class="w-12 text-center bg-transparent text-base font-extrabold tabular-nums focus:outline-none" />
+                  <span id="unitIcSets" class="text-xs font-semibold text-slate-500 dark:text-slate-400">세트</span>
+                </div>
+                <button type="button" data-stepper="ic" data-target="icInputSets" data-delta="1"
+                  class="w-11 h-11 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-lg font-bold text-slate-700 dark:text-slate-200 active:bg-indigo-500 active:text-white transition">+</button>
+              </div>
+            </div>
+
+            <!-- 5) 준비 시간 (초) -->
+            <div class="flex items-center justify-between p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800">
+              <label id="lblIcPrep" for="icInputPrep" class="text-xs font-bold text-slate-700 dark:text-slate-200 pl-1">준비 시간</label>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-stepper="ic" data-target="icInputPrep" data-delta="-1"
+                  class="w-11 h-11 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-lg font-bold text-slate-700 dark:text-slate-200 active:bg-indigo-500 active:text-white transition">−</button>
+                <div class="flex items-baseline justify-center min-w-[74px]">
+                  <input id="icInputPrep" type="number" inputmode="numeric" min="0" max="30" step="1" value="3"
+                    class="w-12 text-center bg-transparent text-base font-extrabold tabular-nums focus:outline-none" />
+                  <span id="unitIcSec3" class="text-xs font-semibold text-slate-500 dark:text-slate-400">초</span>
+                </div>
+                <button type="button" data-stepper="ic" data-target="icInputPrep" data-delta="1"
+                  class="w-11 h-11 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-lg font-bold text-slate-700 dark:text-slate-200 active:bg-indigo-500 active:text-white transition">+</button>
+              </div>
+            </div>
+
+            <!-- 하단 액션 버튼: 세팅 저장 / 홈에서 시작 ▶ -->
+            <div class="grid grid-cols-2 gap-2.5 pt-2">
+              <button id="btnSaveCounterSetting" type="button"
+                class="py-3.5 rounded-2xl bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/30 text-indigo-600 dark:text-indigo-300 text-xs font-extrabold transition active:scale-95">
+                ★ <span id="lblBtnSaveCounter">세팅 저장</span>
+              </button>
+              <button id="btnStartCounterOnHome" type="button"
+                class="py-3.5 rounded-2xl bg-indigo-500 hover:bg-indigo-600 text-white text-xs font-extrabold shadow-md shadow-indigo-500/30 transition active:scale-95">
+                <span id="lblBtnStartCounterHome">홈에서 시작 ▶</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================== -->
+        <!-- PANEL 2: 타이머 (스크롤바 없는 한 화면 맞춤 설정)       -->
+        <!-- =================================================== -->
+        <section id="panelTimer" class="pager-panel screen-fit-no-scroll px-3 py-2 flex flex-col gap-2 h-full min-h-0">
+          <!-- 상단 실시간 요약 배너 (컴팩트 한 화면 비율) -->
+          <div class="rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white px-3.5 py-2.5 shadow-md shadow-emerald-500/20 shrink-0">
+            <div class="flex items-center justify-between">
+              <span id="lblItBannerTag" class="px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-bold">인터벌 타이머 설정</span>
+              <span id="itBannerSpec" class="text-xs font-bold text-emerald-100 tabular-nums">운동 20초 / 휴식 10초</span>
+            </div>
+            <div class="grid grid-cols-2 gap-3 mt-1.5 pt-1.5 border-t border-white/15">
+              <div>
+                <p id="lblItSummarySets" class="text-[11px] text-emerald-100 font-semibold">총 반복 세트</p>
+                <p id="itSummaryTotalSets" class="text-lg sm:text-xl font-extrabold tabular-nums leading-tight mt-0.5">8세트</p>
+              </div>
+              <div class="text-right">
+                <p id="lblItSummaryTime" class="text-[11px] text-emerald-100 font-semibold">총 예상 소요 시간</p>
+                <p id="itSummaryTotalTime" class="text-lg sm:text-xl font-extrabold tabular-nums leading-tight mt-0.5">03:55</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 타이머 세부 설정 스테퍼 카드 (남은 세로 공간 전체에 맞춰 자동 균등 배치) -->
+          <div id="itSettingsCard" class="flex-1 min-h-0 rounded-3xl bg-white dark:bg-[#1e293b] border border-slate-200/90 dark:border-slate-700/70 shadow-sm px-3.5 py-3 flex flex-col justify-between gap-2 transition-opacity">
+            <div class="flex items-center justify-between shrink-0">
+              <h3 id="lblItSettingsHeading" class="text-sm font-extrabold text-slate-900 dark:text-white">타이머 세부 설정</h3>
+              <span id="itRunningLockHint" class="hidden text-[11px] font-bold text-amber-500">운동 중에는 설정이 잠깁니다</span>
+            </div>
+
+            <div class="flex-1 min-h-0 flex flex-col justify-evenly gap-1.5">
+              <!-- 1) 준비 시간 (초) -->
+              <div class="flex items-center justify-between px-3 py-1.5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800 min-h-0">
+                <label id="lblItPrep" for="itInputPrep" class="text-xs font-bold text-slate-700 dark:text-slate-200">준비 시간</label>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" data-stepper="it" data-target="itInputPrep" data-delta="-1"
+                    class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base font-bold text-slate-700 dark:text-slate-200 active:bg-emerald-500 active:text-white transition">−</button>
+                  <div class="flex items-baseline justify-center min-w-[68px]">
+                    <input id="itInputPrep" type="number" inputmode="numeric" min="0" max="60" step="1" value="5"
+                      class="w-11 text-center bg-transparent text-base font-extrabold tabular-nums focus:outline-none" />
+                    <span id="unitItSec1" class="text-xs font-semibold text-slate-500 dark:text-slate-400">초</span>
+                  </div>
+                  <button type="button" data-stepper="it" data-target="itInputPrep" data-delta="1"
+                    class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base font-bold text-slate-700 dark:text-slate-200 active:bg-emerald-500 active:text-white transition">+</button>
+                </div>
+              </div>
+
+              <!-- 2) 운동 시간 (초) -->
+              <div class="flex items-center justify-between px-3 py-1.5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800 min-h-0">
+                <label id="lblItWork" for="itInputWork" class="text-xs font-bold text-slate-700 dark:text-slate-200">운동 시간</label>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" data-stepper="it" data-target="itInputWork" data-delta="-5"
+                    class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base font-bold text-slate-700 dark:text-slate-200 active:bg-emerald-500 active:text-white transition">−</button>
+                  <div class="flex items-baseline justify-center min-w-[68px]">
+                    <input id="itInputWork" type="number" inputmode="numeric" min="1" max="3600" step="1" value="20"
+                      class="w-11 text-center bg-transparent text-base font-extrabold tabular-nums focus:outline-none" />
+                    <span id="unitItSec2" class="text-xs font-semibold text-slate-500 dark:text-slate-400">초</span>
+                  </div>
+                  <button type="button" data-stepper="it" data-target="itInputWork" data-delta="5"
+                    class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base font-bold text-slate-700 dark:text-slate-200 active:bg-emerald-500 active:text-white transition">+</button>
+                </div>
+              </div>
+
+              <!-- 3) 휴식 시간 (초) -->
+              <div class="flex items-center justify-between px-3 py-1.5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800 min-h-0">
+                <label id="lblItRest" for="itInputRest" class="text-xs font-bold text-slate-700 dark:text-slate-200">휴식 시간</label>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" data-stepper="it" data-target="itInputRest" data-delta="-5"
+                    class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base font-bold text-slate-700 dark:text-slate-200 active:bg-emerald-500 active:text-white transition">−</button>
+                  <div class="flex items-baseline justify-center min-w-[68px]">
+                    <input id="itInputRest" type="number" inputmode="numeric" min="0" max="3600" step="1" value="10"
+                      class="w-11 text-center bg-transparent text-base font-extrabold tabular-nums focus:outline-none" />
+                    <span id="unitItSec3" class="text-xs font-semibold text-slate-500 dark:text-slate-400">초</span>
+                  </div>
+                  <button type="button" data-stepper="it" data-target="itInputRest" data-delta="5"
+                    class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base font-bold text-slate-700 dark:text-slate-200 active:bg-emerald-500 active:text-white transition">+</button>
+                </div>
+              </div>
+
+              <!-- 4) 반복 세트 -->
+              <div class="flex items-center justify-between px-3 py-1.5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800 min-h-0">
+                <label id="lblItSets" for="itInputSets" class="text-xs font-bold text-slate-700 dark:text-slate-200">반복 세트</label>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" data-stepper="it" data-target="itInputSets" data-delta="-1"
+                    class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base font-bold text-slate-700 dark:text-slate-200 active:bg-emerald-500 active:text-white transition">−</button>
+                  <div class="flex items-baseline justify-center min-w-[68px]">
+                    <input id="itInputSets" type="number" inputmode="numeric" min="1" max="99" step="1" value="8"
+                      class="w-11 text-center bg-transparent text-base font-extrabold tabular-nums focus:outline-none" />
+                    <span id="unitItSets" class="text-xs font-semibold text-slate-500 dark:text-slate-400">세트</span>
+                  </div>
+                  <button type="button" data-stepper="it" data-target="itInputSets" data-delta="1"
+                    class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base font-bold text-slate-700 dark:text-slate-200 active:bg-emerald-500 active:text-white transition">+</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 하단 액션 버튼: 세팅 저장 / 홈에서 시작 ▶ -->
+            <div class="grid grid-cols-2 gap-2 pt-1 shrink-0">
+              <button id="btnSaveTimerSetting" type="button"
+                class="py-3 rounded-2xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-600 dark:text-emerald-300 text-xs font-extrabold transition active:scale-95">
+                ★ <span id="lblBtnSaveTimer">세팅 저장</span>
+              </button>
+              <button id="btnStartTimerOnHome" type="button"
+                class="py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-extrabold shadow-md shadow-emerald-500/30 transition active:scale-95">
+                <span id="lblBtnStartTimerHome">홈에서 시작 ▶</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================== -->
+        <!-- PANEL 3: 저장 (저장된 세팅 리스트 관리 화면)          -->
+        <!-- =================================================== -->
+        <section id="panelSaved" class="pager-panel px-3.5 pt-3.5 pb-6 flex flex-col gap-3.5">
+          <div class="rounded-3xl bg-white dark:bg-[#1e293b] border border-slate-200/90 dark:border-slate-700/70 shadow-sm p-4 flex flex-col gap-3.5 shrink-0">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <h2 id="lblSavedTitle" class="text-base font-extrabold text-slate-900 dark:text-white">저장된 세팅</h2>
+                  <span id="savedTotalCount" class="px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 text-xs font-bold tabular-nums">0</span>
+                </div>
+                <p id="lblSavedSubtitle" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                  순서를 바꾸면 홈 화면의 ★ 즐겨찾기 순서도 함께 변경됩니다.
+                </p>
+              </div>
+              <button id="btnSaveCurrentInSavedTab" type="button"
+                class="px-3 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white text-xs font-bold shadow-sm shadow-indigo-500/25 transition active:scale-95 shrink-0">
+                + <span id="lblBtnSaveCurrent">현재 세팅 저장</span>
+              </button>
+            </div>
+
+            <!-- 필터 칩 (전체 / ★ 즐겨찾기 / 카운터 / 타이머) -->
+            <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
+              <button type="button" data-filter="all" class="routine-filter px-3.5 py-1.5 rounded-full text-xs font-extrabold shrink-0 transition">
+                <span id="lblFilterAll">전체</span>
+              </button>
+              <button type="button" data-filter="favorites" class="routine-filter px-3.5 py-1.5 rounded-full text-xs font-bold shrink-0 transition">
+                ★ <span id="lblFilterFav">즐겨찾기</span>
+              </button>
+              <button type="button" data-filter="counter" class="routine-filter px-3.5 py-1.5 rounded-full text-xs font-bold shrink-0 transition">
+                <span id="lblFilterCounter">카운터</span>
+              </button>
+              <button type="button" data-filter="timer" class="routine-filter px-3.5 py-1.5 rounded-full text-xs font-bold shrink-0 transition">
+                <span id="lblFilterTimer">타이머</span>
+              </button>
+            </div>
+
+            <!-- 저장된 세팅 리스트 -->
+            <div id="savedListContainer" class="flex flex-col gap-2.5"></div>
+
+            <!-- 비어있을 때 -->
+            <div id="savedListEmpty" class="hidden py-10 text-center">
+              <p id="lblSavedEmpty" class="text-xs font-semibold text-slate-500 dark:text-slate-400">표시할 저장된 세팅이 없습니다.</p>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+    <!-- ======================================================= -->
+    <!-- 3. 하단 4탭 내비게이션 바 (홈 - 카운터 - 타이머 - 저장)   -->
+    <!-- ======================================================= -->
+    <nav aria-label="Bottom Navigation"
+      class="shrink-0 z-30 safe-bottom bg-white/95 dark:bg-[#0f172a]/95 backdrop-blur-xl border-t border-slate-200/90 dark:border-slate-800/90 px-2 pt-1">
+      <div class="grid grid-cols-4 gap-1 h-14 items-center">
+        <!-- 탭 0: 홈 -->
+        <button id="navBtn0" type="button" data-tab="0" class="nav-tab-btn flex flex-col items-center justify-center gap-1 py-1 rounded-2xl transition">
+          <div id="navPill0" class="px-3.5 py-1 rounded-full bg-indigo-500/15 dark:bg-indigo-500/25 text-indigo-600 dark:text-indigo-300 flex items-center justify-center relative transition-all">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"></path>
+            </svg>
+            <span id="navRunningDot" class="hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          </div>
+          <span id="lblNavHome" class="text-[11px] font-extrabold text-indigo-600 dark:text-indigo-300">홈</span>
+        </button>
+
+        <!-- 탭 1: 카운터 -->
+        <button id="navBtn1" type="button" data-tab="1" class="nav-tab-btn flex flex-col items-center justify-center gap-1 py-1 rounded-2xl transition">
+          <div id="navPill1" class="px-3.5 py-1 rounded-full text-slate-500 dark:text-slate-400 flex items-center justify-center relative transition-all">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"></circle>
+              <circle cx="12" cy="12" r="4"></circle>
+            </svg>
+          </div>
+          <span id="lblNavCounter" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">카운터</span>
+        </button>
+
+        <!-- 탭 2: 타이머 -->
+        <button id="navBtn2" type="button" data-tab="2" class="nav-tab-btn flex flex-col items-center justify-center gap-1 py-1 rounded-2xl transition">
+          <div id="navPill2" class="px-3.5 py-1 rounded-full text-slate-500 dark:text-slate-400 flex items-center justify-center relative transition-all">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="13" r="8"></circle>
+              <path d="M12 9v4l2.5 2.5"></path>
+              <path d="M9 2h6"></path>
+            </svg>
+          </div>
+          <span id="lblNavTimer" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">타이머</span>
+        </button>
+
+        <!-- 탭 3: 저장 -->
+        <button id="navBtn3" type="button" data-tab="3" class="nav-tab-btn flex flex-col items-center justify-center gap-1 py-1 rounded-2xl transition">
+          <div id="navPill3" class="px-3.5 py-1 rounded-full text-slate-500 dark:text-slate-400 flex items-center justify-center relative transition-all">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+            </svg>
+            <span id="navSavedBadge" class="ml-1 px-1.5 py-0.2 rounded-full bg-slate-200 dark:bg-slate-800 text-[10px] font-bold text-slate-700 dark:text-slate-300 tabular-nums">4</span>
+          </div>
+          <span id="lblNavSaved" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">저장</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 팝업 1: 우측 상단 ⚙️ 설정 팝업 모달                         -->
+  <!-- ========================================================= -->
+  <div id="settingsModalBackdrop" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4">
+    <div role="dialog" aria-modal="true" aria-labelledby="lblSettingsTitle"
+      class="w-full sm:max-w-[400px] rounded-t-3xl sm:rounded-3xl bg-white dark:bg-[#1e293b] border-t sm:border border-slate-200 dark:border-slate-700 p-5 safe-bottom shadow-2xl flex flex-col gap-3.5 max-h-[90dvh] overflow-y-auto">
+      <div class="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-600 mx-auto -mt-1 mb-1 sm:hidden"></div>
+
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">⚙️</span>
+          <h3 id="lblSettingsTitle" class="text-base font-extrabold text-slate-900 dark:text-white">앱 설정</h3>
+        </div>
+        <button id="btnCloseSettings" type="button" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center">✕</button>
+      </div>
+
+      <!-- 1) 영한 전환 (한국어 | English) -->
+      <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800">
+        <span id="lblSetLang" class="text-xs font-bold text-slate-700 dark:text-slate-200">언어 선택</span>
+        <div class="inline-flex p-1 rounded-xl bg-slate-200/80 dark:bg-slate-800">
+          <button id="btnLangKo" type="button" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition bg-indigo-500 text-white shadow-sm">한국어</button>
+          <button id="btnLangEn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-300">English</button>
+        </div>
+      </div>
+
+      <!-- 2) 주야 모드 (☀️ 주간 | 🌙 야간) -->
+      <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800">
+        <span id="lblSetTheme" class="text-xs font-bold text-slate-700 dark:text-slate-200">화면 모드</span>
+        <div class="inline-flex p-1 rounded-xl bg-slate-200/80 dark:bg-slate-800">
+          <button id="btnThemeLight" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-300">
+            ☀️ <span id="lblThemeDay">주간</span>
+          </button>
+          <button id="btnThemeDark" type="button" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition bg-indigo-500 text-white shadow-sm">
+            🌙 <span id="lblThemeNight">야간</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3) 효과음 & 목소리 안내 ON/OFF 토글 -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <button id="btnToggleSound" type="button"
+          class="p-3 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/70 flex items-center justify-between transition active:scale-[0.98]">
+          <div class="text-left">
+            <p id="lblSetSound" class="text-xs font-bold text-slate-800 dark:text-slate-100">효과음</p>
+            <p id="txtSoundState" class="text-[11px] font-extrabold text-indigo-500 mt-0.5">ON</p>
+          </div>
+          <span id="pillSoundSwitch" class="w-10 h-6 rounded-full bg-indigo-500 p-0.5 flex items-center justify-end transition-all">
+            <span class="w-5 h-5 rounded-full bg-white shadow"></span>
+          </span>
+        </button>
+
+        <button id="btnToggleVoice" type="button"
+          class="p-3 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/70 flex items-center justify-between transition active:scale-[0.98]">
+          <div class="text-left">
+            <p id="lblSetVoice" class="text-xs font-bold text-slate-800 dark:text-slate-100">목소리 안내</p>
+            <p id="txtVoiceState" class="text-[11px] font-extrabold text-emerald-500 mt-0.5">ON</p>
+          </div>
+          <span id="pillVoiceSwitch" class="w-10 h-6 rounded-full bg-emerald-500 p-0.5 flex items-center justify-end transition-all">
+            <span class="w-5 h-5 rounded-full bg-white shadow"></span>
+          </span>
+        </button>
+      </div>
+
+      <!-- 4) 볼륨 조절 슬라이더 (0~100% + 테스트 사운드) -->
+      <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 flex flex-col gap-2.5">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-1.5">
+            <span class="text-sm">🔊</span>
+            <label id="lblSetVolume" for="volumeRangeInput" class="text-xs font-bold text-slate-700 dark:text-slate-200">볼륨 조절</label>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="volumePercentText" class="text-xs font-extrabold text-indigo-500 tabular-nums">85%</span>
+            <button id="btnTestVolume" type="button"
+              class="px-2.5 py-1 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-600 dark:text-indigo-300 text-[11px] font-bold transition active:scale-95">
+              ▶ <span id="lblTestSound">테스트</span>
+            </button>
+          </div>
+        </div>
+        <input id="volumeRangeInput" type="range" min="0" max="100" step="1" value="85"
+          class="w-full h-2 rounded-lg cursor-pointer" />
+      </div>
+
+      <!-- 5) 앱 공유하기 & 리뷰 남기기 버튼 -->
+      <div class="grid grid-cols-2 gap-2.5 pt-0.5">
+        <button id="btnShareApp" type="button"
+          class="py-3 px-3 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-extrabold text-slate-800 dark:text-slate-100 flex items-center justify-center gap-1.5 transition active:scale-95">
+          <span>🔗</span>
+          <span id="lblShareApp">앱 공유하기</span>
+        </button>
+        <button id="btnOpenReview" type="button"
+          class="py-3 px-3 rounded-2xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-xs font-extrabold text-amber-600 dark:text-amber-300 flex items-center justify-center gap-1.5 transition active:scale-95">
+          <span>⭐</span>
+          <span id="lblWriteReview">리뷰 남기기</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 팝업 2: 5점 별점 리뷰 남기기 모달                          -->
+  <!-- ========================================================= -->
+  <div id="reviewModalBackdrop" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4">
+    <div role="dialog" aria-modal="true" aria-labelledby="lblReviewModalTitle"
+      class="w-full sm:max-w-[390px] rounded-t-3xl sm:rounded-3xl bg-white dark:bg-[#1e293b] border-t sm:border border-slate-200 dark:border-slate-700 p-5 safe-bottom shadow-2xl">
+      <div class="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-600 mx-auto mb-3 sm:hidden"></div>
+
+      <div class="flex items-center justify-between mb-2">
+        <h3 id="lblReviewModalTitle" class="text-base font-extrabold text-slate-900 dark:text-white">인터벌 카운터&amp;타이머 리뷰 남기기</h3>
+        <button id="btnCloseReview" type="button" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center">✕</button>
+      </div>
+      <p id="lblReviewDesc" class="text-xs text-slate-500 dark:text-slate-400 mb-3">앱이 운동에 도움이 되셨나요? 별점과 의견을 남겨주세요!</p>
+
+      <form id="reviewForm" class="flex flex-col gap-3.5">
+        <!-- 5점 별점 선택 -->
+        <div id="starRatingRow" class="flex items-center justify-center gap-2 py-2 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800">
+          <button type="button" data-star="1" class="text-3xl text-amber-400 transition active:scale-125">★</button>
+          <button type="button" data-star="2" class="text-3xl text-amber-400 transition active:scale-125">★</button>
+          <button type="button" data-star="3" class="text-3xl text-amber-400 transition active:scale-125">★</button>
+          <button type="button" data-star="4" class="text-3xl text-amber-400 transition active:scale-125">★</button>
+          <button type="button" data-star="5" class="text-3xl text-amber-400 transition active:scale-125">★</button>
+        </div>
+
+        <textarea id="reviewCommentInput" rows="3" maxlength="200" placeholder="좋았던 점이나 개선 의견을 자유롭게 적어주세요."
+          class="w-full p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-medium focus:outline-none focus:border-indigo-500 resize-none"></textarea>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button id="btnCancelReview" type="button"
+            class="py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-600 dark:text-slate-300 transition active:scale-95">
+            취소
+          </button>
+          <button id="btnSubmitReview" type="submit"
+            class="py-3 rounded-2xl bg-indigo-500 hover:bg-indigo-600 text-white text-xs font-extrabold shadow-md shadow-indigo-500/30 transition active:scale-95">
+            리뷰 등록
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 팝업 3: 세팅 저장 / 이름 수정 모달                          -->
+  <!-- ========================================================= -->
+  <div id="saveModalBackdrop" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4">
+    <div role="dialog" aria-modal="true" aria-labelledby="modalTitle"
+      class="w-full sm:max-w-[400px] rounded-t-3xl sm:rounded-3xl bg-white dark:bg-[#1e293b] border-t sm:border border-slate-200 dark:border-slate-700 p-5 safe-bottom shadow-2xl">
+      <div class="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-600 mx-auto mb-3 sm:hidden"></div>
+
+      <div class="flex items-center justify-between mb-2">
+        <div class="flex items-center gap-2">
+          <span id="modalModeTag" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">카운터</span>
+          <h3 id="modalTitle" class="text-base font-extrabold text-slate-900 dark:text-white">세팅 저장</h3>
+        </div>
+        <button id="btnModalClose" type="button" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center">✕</button>
+      </div>
+
+      <p id="modalSpecPreview" class="text-xs font-semibold text-slate-500 dark:text-slate-400 tabular-nums mb-4">
+        12회 · 2.5초 간격 · 휴식 30초 × 3세트
+      </p>
+
+      <form id="modalForm" class="flex flex-col gap-3.5">
+        <div>
+          <label id="lblModalName" for="modalNameInput" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">세팅 이름</label>
+          <input id="modalNameInput" type="text" maxlength="40" required
+            class="w-full px-3.5 py-3 rounded-2xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-bold focus:outline-none focus:border-indigo-500" />
+        </div>
+
+        <label for="modalFavCheckbox" class="flex items-center justify-between p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/25 cursor-pointer">
+          <div class="flex items-center gap-2">
+            <span class="text-amber-400 text-base">★</span>
+            <span id="lblModalFavCheck" class="text-xs font-bold text-slate-800 dark:text-slate-100">즐겨찾기에 바로 추가</span>
+          </div>
+          <input id="modalFavCheckbox" type="checkbox" class="w-5 h-5 accent-indigo-500 rounded" />
+        </label>
+
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button id="btnModalCancel" type="button"
+            class="py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-600 dark:text-slate-300 transition active:scale-95">
+            취소
+          </button>
+          <button id="btnModalSubmit" type="submit"
+            class="py-3 rounded-2xl bg-indigo-500 hover:bg-indigo-600 text-white text-xs font-extrabold shadow-md shadow-indigo-500/30 transition active:scale-95">
+            저장하기
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 하단 스낵바 토스트 -->
+  <div id="toastEl" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200">
+    <div class="px-4 py-2.5 rounded-2xl bg-slate-900/95 dark:bg-white/95 text-white dark:text-slate-900 text-xs font-bold shadow-xl whitespace-nowrap">
+      <span id="toastMsg">완료</span>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ==============================================================
+       * 1. 스토리지 키 & 한국어/영어 다국어 사전 (버전 배지 없음)
+       * ============================================================== */
+      const STORAGE_KEYS = {
+        PREFS: 'pulse_mobile_prefs_v5',
+        ROUTINES: 'pulse_mobile_routines_v5',
+        REVIEWS: 'pulse_mobile_reviews_v5',
+        LEGACY_A: 'pulse_android_routines_v4',
+        LEGACY_B: 'pulse_workout_routines_v3'
+      };
+
+      const I18N = {
+        ko: {
+          appTitle: '인터벌 카운터&타이머',
+          pageTitle: '인터벌 카운터&타이머',
+          navHome: '홈',
+          navCounter: '카운터',
+          navTimer: '타이머',
+          navSaved: '저장',
+          typeCounter: '카운터',
+          typeTimer: '타이머',
+          favTitle: '즐겨찾기',
+          manageFav: '저장 목록 관리 →',
+          favEmpty: '[저장] 탭에서 ☆ 별표를 눌러 자주 쓰는 카운터·타이머를 즐겨찾기에 등록해보세요.',
+          wakeOn: '화면 켜짐',
+          setUnit: '세트',
+          phaseIdle: '대기 중',
+          phasePrep: '준비',
+          phaseCounting: '카운트 진행',
+          phaseWork: '운동 중',
+          phaseRest: '휴식 시간',
+          phasePaused: '일시정지',
+          phaseDone: '운동 완료!',
+          start: '시작',
+          pause: '일시정지',
+          resume: '계속하기',
+          restart: '다시 시작',
+          icBannerTag: '인터벌 카운터 설정',
+          icSummaryReps: '총 목표 횟수',
+          icSummaryTime: '총 예상 소요 시간',
+          icSettingsHeading: '카운터 세부 설정',
+          itBannerTag: '인터벌 타이머 설정',
+          itSummarySets: '총 반복 세트',
+          itSummaryTime: '총 예상 소요 시간',
+          itSettingsHeading: '타이머 세부 설정',
+          lockHint: '운동 중에는 설정이 잠깁니다',
+          targetReps: '목표 횟수',
+          interval: '카운트 간격',
+          icRest: '세트 간 휴식',
+          work: '운동 시간',
+          rest: '휴식 시간',
+          sets: '반복 세트',
+          prep: '준비 시간',
+          unitReps: '회',
+          unitSec: '초',
+          unitSets: '세트',
+          btnSaveSetting: '세팅 저장',
+          btnStartOnHome: '홈에서 시작 ▶',
+          savedTitle: '저장된 세팅',
+          savedSubtitle: '순서를 바꾸면 홈 화면의 ★ 즐겨찾기 순서도 함께 변경됩니다.',
+          btnSaveCurrent: '현재 세팅 저장',
+          filterAll: '전체',
+          filterFav: '즐겨찾기',
+          filterCounter: '카운터',
+          filterTimer: '타이머',
+          savedEmpty: '표시할 저장된 세팅이 없습니다.',
+          btnRun: '바로 실행',
+          btnLoad: '불러오기',
+          btnRename: '이름 수정',
+          btnDelete: '삭제',
+          settingsTitle: '앱 설정',
+          setLang: '언어 선택',
+          setTheme: '화면 모드',
+          themeDay: '주간',
+          themeNight: '야간',
+          setSound: '효과음',
+          setVoice: '목소리 안내',
+          setVolume: '볼륨 조절',
+          testSound: '테스트',
+          shareApp: '앱 공유하기',
+          writeReview: '리뷰 남기기',
+          reviewTitle: '인터벌 카운터&타이머 리뷰 남기기',
+          reviewDesc: '앱이 운동에 도움이 되셨나요? 별점과 의견을 남겨주세요!',
+          reviewPlaceholder: '좋았던 점이나 개선 의견을 자유롭게 적어주세요.',
+          reviewSubmit: '리뷰 등록',
+          modalSaveTitle: '세팅 저장',
+          modalRenameTitle: '이름 수정',
+          modalName: '세팅 이름',
+          modalFavCheck: '즐겨찾기에 바로 추가',
+          cancel: '취소',
+          submitSave: '저장하기',
+          submitRename: '수정 완료',
+          ttsPrep: '준비하세요',
+          ttsWorkSet: (s) => `${s}세트 운동 시작`,
+          ttsRest: '휴식',
+          ttsRestSec: (sec) => `휴식 ${sec}초`,
+          ttsNextSet: '다음 세트 시작',
+          ttsDone: '운동을 모두 완료했습니다. 수고하셨습니다!',
+          ttsTest: '볼륨 테스트',
+          toastLang: '한국어로 전환되었습니다',
+          toastSoundOn: '효과음 ON',
+          toastSoundOff: '효과음 OFF',
+          toastVoiceOn: '목소리 안내 ON',
+          toastVoiceOff: '목소리 안내 OFF',
+          toastShared: '공유 창을 열었습니다',
+          toastCopied: '앱 링크가 클립보드에 복사되었습니다!',
+          toastReviewThanks: (stars) => `★ ${stars}점 소중한 리뷰 감사합니다!`,
+          toastLoaded: (n) => `'${n}' 세팅을 홈에 불러왔습니다`,
+          toastRun: (n) => `▶ '${n}' 운동 시작!`,
+          toastSaved: (n) => `'${n}' 저장 완료`,
+          toastRenamed: '이름이 수정되었습니다',
+          toastDeleted: '삭제되었습니다',
+          toastFavOn: '★ 즐겨찾기에 추가됨',
+          toastFavOff: '즐겨찾기에서 해제됨'
+        },
+        en: {
+          appTitle: 'Interval Counter & Timer',
+          pageTitle: 'Interval Counter & Timer',
+          navHome: 'Home',
+          navCounter: 'Counter',
+          navTimer: 'Timer',
+          navSaved: 'Saved',
+          typeCounter: 'Counter',
+          typeTimer: 'Timer',
+          favTitle: 'Favorites',
+          manageFav: 'Manage Saved →',
+          favEmpty: 'Tap ☆ in the [Saved] tab to pin your go-to Counter or Timer presets here.',
+          wakeOn: 'Awake',
+          setUnit: 'SET',
+          phaseIdle: 'Ready',
+          phasePrep: 'Prep',
+          phaseCounting: 'Counting',
+          phaseWork: 'Work',
+          phaseRest: 'Rest',
+          phasePaused: 'Paused',
+          phaseDone: 'Complete!',
+          start: 'Start',
+          pause: 'Pause',
+          resume: 'Resume',
+          restart: 'Restart',
+          icBannerTag: 'Interval Counter Setup',
+          icSummaryReps: 'Total Target Reps',
+          icSummaryTime: 'Est. Total Duration',
+          icSettingsHeading: 'Counter Detailed Settings',
+          itBannerTag: 'Interval Timer Setup',
+          itSummarySets: 'Total Sets',
+          itSummaryTime: 'Est. Total Duration',
+          itSettingsHeading: 'Timer Detailed Settings',
+          lockHint: 'Locked while workout is active',
+          targetReps: 'Target Reps',
+          interval: 'Tempo Interval',
+          icRest: 'Rest Between Sets',
+          work: 'Work Time',
+          rest: 'Rest Time',
+          sets: 'Total Sets',
+          prep: 'Prep Time',
+          unitReps: 'reps',
+          unitSec: 's',
+          unitSets: 'sets',
+          btnSaveSetting: 'Save Setting',
+          btnStartOnHome: 'Start on Home ▶',
+          savedTitle: 'Saved Settings',
+          savedSubtitle: 'Reordering syncs directly with ★ Favorites on the Home screen.',
+          btnSaveCurrent: 'Save Current',
+          filterAll: 'All',
+          filterFav: 'Favorites',
+          filterCounter: 'Counter',
+          filterTimer: 'Timer',
+          savedEmpty: 'No saved routines in this category.',
+          btnRun: 'Start Now',
+          btnLoad: 'Load',
+          btnRename: 'Rename',
+          btnDelete: 'Delete',
+          settingsTitle: 'Settings',
+          setLang: 'Language',
+          setTheme: 'Appearance',
+          themeDay: 'Light',
+          themeNight: 'Dark',
+          setSound: 'Sound Effects',
+          setVoice: 'Voice Guide',
+          setVolume: 'Volume',
+          testSound: 'Test',
+          shareApp: 'Share App',
+          writeReview: 'Leave Review',
+          reviewTitle: 'Rate Interval Counter & Timer',
+          reviewDesc: 'Enjoying your workouts with Interval Counter & Timer? Leave a rating and feedback!',
+          reviewPlaceholder: 'Tell us what you love or what we can improve...',
+          reviewSubmit: 'Submit Review',
+          modalSaveTitle: 'Save Setting',
+          modalRenameTitle: 'Rename Setting',
+          modalName: 'Routine Name',
+          modalFavCheck: 'Add to ★ Favorites',
+          cancel: 'Cancel',
+          submitSave: 'Save',
+          submitRename: 'Update',
+          ttsPrep: 'Get ready',
+          ttsWorkSet: (s) => `Set ${s}. Go!`,
+          ttsRest: 'Rest',
+          ttsRestSec: (sec) => `Rest ${sec} seconds`,
+          ttsNextSet: 'Next set',
+          ttsDone: 'Workout complete! Great job!',
+          ttsTest: 'Volume check',
+          toastLang: 'Switched to English',
+          toastSoundOn: 'Sound Effects ON',
+          toastSoundOff: 'Sound Effects OFF',
+          toastVoiceOn: 'Voice Guide ON',
+          toastVoiceOff: 'Voice Guide OFF',
+          toastShared: 'Share sheet opened',
+          toastCopied: 'App link copied to clipboard!',
+          toastReviewThanks: (stars) => `★ Thank you for your ${stars}-star review!`,
+          toastLoaded: (n) => `Loaded '${n}' on Home`,
+          toastRun: (n) => `▶ Starting '${n}'!`,
+          toastSaved: (n) => `Saved '${n}'`,
+          toastRenamed: 'Routine renamed',
+          toastDeleted: 'Routine deleted',
+          toastFavOn: '★ Added to Favorites',
+          toastFavOff: 'Removed from Favorites'
+        }
+      };
+
+      const SEED_NAMES = {
+        'seed-counter-1': { ko: '스쿼트 템포 12×3', en: 'Squat Tempo 12×3' },
+        'seed-timer-1':   { ko: '타바타 20/10 ×8', en: 'Tabata 20/10 ×8' },
+        'seed-counter-2': { ko: '푸쉬업 펌핑 15×4', en: 'Push-Up Pump 15×4' },
+        'seed-timer-2':   { ko: 'HIIT 유산소 40/20', en: 'HIIT Cardio 40/20' },
+        'seed-timer-3':   { ko: '코어 플랭크 45/15', en: 'Core Plank 45/15' }
+      };
+
+      function createSeedRoutines() {
+        const now = Date.now();
+        return [
+          {
+            id: 'seed-counter-1',
+            mode: 'counter',
+            name: '스쿼트 템포 12×3',
+            customRenamed: false,
+            favorite: true,
+            order: 0,
+            createdAt: now - 5000,
+            settings: { targetReps: 12, intervalSec: 2.5, restSec: 30, sets: 3, prepSec: 3 }
+          },
+          {
+            id: 'seed-timer-1',
+            mode: 'timer',
+            name: '타바타 20/10 ×8',
+            customRenamed: false,
+            favorite: true,
+            order: 1,
+            createdAt: now - 4000,
+            settings: { prepSec: 5, workSec: 20, restSec: 10, sets: 8 }
+          },
+          {
+            id: 'seed-counter-2',
+            mode: 'counter',
+            name: '푸쉬업 펌핑 15×4',
+            customRenamed: false,
+            favorite: true,
+            order: 2,
+            createdAt: now - 3000,
+            settings: { targetReps: 15, intervalSec: 2, restSec: 30, sets: 4, prepSec: 3 }
+          },
+          {
+            id: 'seed-timer-2',
+            mode: 'timer',
+            name: 'HIIT 유산소 40/20',
+            customRenamed: false,
+            favorite: true,
+            order: 3,
+            createdAt: now - 2000,
+            settings: { prepSec: 5, workSec: 40, restSec: 20, sets: 6 }
+          },
+          {
+            id: 'seed-timer-3',
+            mode: 'timer',
+            name: '코어 플랭크 45/15',
+            customRenamed: false,
+            favorite: false,
+            order: 4,
+            createdAt: now - 1000,
+            settings: { prepSec: 5, workSec: 45, restSec: 15, sets: 4 }
+          }
+        ];
+      }
+
+      const prefs = {
+        lang: 'ko',            // 'ko' | 'en'
+        darkMode: true,        // true = 야간(#0f172a), false = 주간
+        soundEnabled: true,
+        voiceEnabled: true,
+        volume: 0.85,          // 0.0 ~ 1.0
+        activeTab: 0,          // 0: 홈, 1: 카운터, 2: 타이머, 3: 저장
+        workoutMode: 'counter' // 'counter' | 'timer' (홈 화면 활성 모드)
+      };
+
+      function loadPrefs() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEYS.PREFS);
+          if (!raw) return;
+          const p = JSON.parse(raw);
+          if (p.lang === 'ko' || p.lang === 'en') prefs.lang = p.lang;
+          if (typeof p.darkMode === 'boolean') prefs.darkMode = p.darkMode;
+          if (typeof p.soundEnabled === 'boolean') prefs.soundEnabled = p.soundEnabled;
+          if (typeof p.voiceEnabled === 'boolean') prefs.voiceEnabled = p.voiceEnabled;
+          if (typeof p.volume === 'number' && !Number.isNaN(p.volume)) {
+            prefs.volume = Math.min(1, Math.max(0, p.volume));
+          }
+          if ([0, 1, 2, 3].includes(p.activeTab)) prefs.activeTab = p.activeTab;
+          if (p.workoutMode === 'counter' || p.workoutMode === 'timer') prefs.workoutMode = p.workoutMode;
+        } catch (_) {}
+      }
+
+      function savePrefs() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.PREFS, JSON.stringify(prefs));
+        } catch (_) {}
+      }
+
+      function t() {
+        return I18N[prefs.lang];
+      }
+
+      /* ==============================================================
+       * 2. 사운드(GainNode 볼륨 연동), TTS, 햅틱, Wake Lock, 토스트
+       * ============================================================== */
+      function triggerHaptic(pattern) {
+        if (typeof navigator.vibrate === 'function') {
+          try { navigator.vibrate(pattern); } catch (_) {}
+        }
+      }
+
+      let wakeLockSentinel = null;
+      async function syncWakeLock() {
+        const running = icState.running || itState.running;
+        const badge = document.getElementById('homeWakeBadge');
+        if (running && 'wakeLock' in navigator) {
+          try {
+            if (!wakeLockSentinel) {
+              wakeLockSentinel = await navigator.wakeLock.request('screen');
+              wakeLockSentinel.addEventListener('release', () => { wakeLockSentinel = null; });
+            }
+          } catch (_) {}
+        } else if (!running && wakeLockSentinel) {
+          try { await wakeLockSentinel.release(); } catch (_) {}
+          wakeLockSentinel = null;
+        }
+        badge.classList.toggle('hidden', !running);
+        badge.classList.toggle('inline-flex', running);
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && (icState.running || itState.running)) {
+          syncWakeLock();
+        }
+      });
+
+      let audioCtx = null;
+      function unlockAudio() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+      }
+
+      function playBeep(kind) {
+        if (!prefs.soundEnabled || prefs.volume <= 0.001) return;
+        unlockAudio();
+        if (!audioCtx) return;
+
+        const now = audioCtx.currentTime;
+        const volScale = Math.max(0.01, prefs.volume);
+
+        const tone = (freq, delay, dur, basePeak = 0.22) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          const peak = Math.min(0.5, basePeak * volScale);
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + delay);
+          gain.gain.setValueAtTime(0.0001, now + delay);
+          gain.gain.exponentialRampToValueAtTime(peak, now + delay + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + delay + dur);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + delay);
+          osc.stop(now + delay + dur + 0.02);
+        };
+
+        if (kind === 'tick') tone(680, 0, 0.08, 0.2);
+        else if (kind === 'go') { tone(660, 0, 0.09, 0.24); tone(990, 0.08, 0.2, 0.28); }
+        else if (kind === 'rep') tone(840, 0, 0.075, 0.22);
+        else if (kind === 'repEnd') { tone(840, 0, 0.08, 0.24); tone(1120, 0.08, 0.2, 0.28); }
+        else if (kind === 'rest') { tone(620, 0, 0.11, 0.22); tone(460, 0.1, 0.2, 0.22); }
+        else if (kind === 'done') {
+          tone(523.25, 0, 0.1, 0.24);
+          tone(659.25, 0.1, 0.1, 0.24);
+          tone(783.99, 0.2, 0.1, 0.24);
+          tone(1046.5, 0.3, 0.32, 0.28);
+        }
+      }
+
+      function speak(text, rate = 1.1) {
+        if (!prefs.voiceEnabled || prefs.volume <= 0.001 || !('speechSynthesis' in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(String(text));
+          u.lang = prefs.lang === 'en' ? 'en-US' : 'ko-KR';
+          const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+          const matched = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(prefs.lang));
+          if (matched) u.voice = matched;
+          u.rate = rate;
+          u.volume = Math.min(1, Math.max(0, prefs.volume));
+          window.speechSynthesis.speak(u);
+        } catch (_) {}
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toastEl');
+        document.getElementById('toastMsg').textContent = msg;
+        el.classList.remove('opacity-0', 'translate-y-2');
+        el.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.remove('opacity-100', 'translate-y-0');
+          el.classList.add('opacity-0', 'translate-y-2');
+        }, 1800);
+      }
+
+      function formatMMSS(sec) {
+        const s = Math.max(0, Math.ceil(sec));
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      /* ==============================================================
+       * 3. 4-패널 손가락 좌우 스와이프 ViewPager
+       * ============================================================== */
+      const pagerViewport = document.getElementById('pagerViewport');
+      const pagerTrack = document.getElementById('pagerTrack');
+
+      function switchTab(tabIndex, animate = true) {
+        const clamped = Math.max(0, Math.min(3, tabIndex));
+        prefs.activeTab = clamped;
+        savePrefs();
+
+        pagerTrack.classList.toggle('pager-track-anim', animate);
+        pagerTrack.style.transform = `translate3d(-${clamped * 25}%, 0, 0)`;
+
+        // 하단 탭 활성 스타일 업데이트
+        for (let i = 0; i < 4; i++) {
+          const pill = document.getElementById(`navPill${i}`);
+          const lbl = document.getElementById(['lblNavHome', 'lblNavCounter', 'lblNavTimer', 'lblNavSaved'][i]);
+          const isActive = i === clamped;
+          const activeColor = i === 2
+            ? 'bg-emerald-500/15 dark:bg-emerald-500/25 text-emerald-600 dark:text-emerald-300'
+            : 'bg-indigo-500/15 dark:bg-indigo-500/25 text-indigo-600 dark:text-indigo-300';
+          const activeText = i === 2
+            ? 'text-[11px] font-extrabold text-emerald-600 dark:text-emerald-300'
+            : 'text-[11px] font-extrabold text-indigo-600 dark:text-indigo-300';
+
+          pill.className = isActive
+            ? `px-3.5 py-1 rounded-full ${activeColor} flex items-center justify-center relative transition-all`
+            : 'px-3.5 py-1 rounded-full text-slate-500 dark:text-slate-400 flex items-center justify-center relative transition-all';
+          lbl.className = isActive
+            ? activeText
+            : 'text-[11px] font-semibold text-slate-500 dark:text-slate-400';
+        }
+      }
+
+      // 손가락 좌우 스와이프 ViewPager 제스처 처리
+      function initSwipePager() {
+        let startX = 0;
+        let startY = 0;
+        let lastX = 0;
+        let startTime = 0;
+        let gestureLock = null; // null | 'horizontal' | 'vertical'
+        let dragging = false;
+
+        function shouldIgnoreTarget(target) {
+          if (!target || !target.closest) return false;
+          return Boolean(
+            target.closest('input, textarea, select, .drag-handle, [data-stepper]')
+          );
+        }
+
+        pagerViewport.addEventListener('touchstart', (e) => {
+          if (e.touches.length !== 1 || shouldIgnoreTarget(e.target)) {
+            dragging = false;
+            return;
+          }
+          startX = e.touches[0].clientX;
+          startY = e.touches[0].clientY;
+          lastX = startX;
+          startTime = Date.now();
+          gestureLock = null;
+          dragging = true;
+        }, { passive: true });
+
+        pagerViewport.addEventListener('touchmove', (e) => {
+          if (!dragging || e.touches.length !== 1) return;
+          const curX = e.touches[0].clientX;
+          const curY = e.touches[0].clientY;
+          const dx = curX - startX;
+          const dy = curY - startY;
+          lastX = curX;
+
+          if (!gestureLock) {
+            if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 7) {
+              gestureLock = 'vertical';
+              return;
+            }
+            if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 8) {
+              gestureLock = 'horizontal';
+              pagerTrack.classList.remove('pager-track-anim');
+            } else {
+              return;
+            }
+          }
+
+          if (gestureLock === 'horizontal') {
+            if (e.cancelable) e.preventDefault();
+            const vw = pagerViewport.clientWidth || 360;
+            let effDx = dx;
+            // 첫 탭/마지막 탭 고무줄 저항감 적용
+            if ((prefs.activeTab === 0 && dx > 0) || (prefs.activeTab === 3 && dx < 0)) {
+              effDx = dx * 0.28;
+            }
+            const pct = (-prefs.activeTab * 25) + (effDx / vw) * 25;
+            pagerTrack.style.transform = `translate3d(${pct}%, 0, 0)`;
+          }
+        }, { passive: false });
+
+        function finishTouch() {
+          if (!dragging) return;
+          dragging = false;
+          if (gestureLock !== 'horizontal') {
+            gestureLock = null;
+            return;
+          }
+          const dx = lastX - startX;
+          const dt = Math.max(1, Date.now() - startTime);
+          const velocity = dx / dt;
+          const vw = pagerViewport.clientWidth || 360;
+          const threshold = Math.min(72, vw * 0.2);
+
+          if ((dx < -threshold || velocity < -0.36) && prefs.activeTab < 3) {
+            triggerHaptic(10);
+            switchTab(prefs.activeTab + 1, true);
+          } else if ((dx > threshold || velocity > 0.36) && prefs.activeTab > 0) {
+            triggerHaptic(10);
+            switchTab(prefs.activeTab - 1, true);
+          } else {
+            switchTab(prefs.activeTab, true);
+          }
+          gestureLock = null;
+        }
+
+        pagerViewport.addEventListener('touchend', finishTouch, { passive: true });
+        pagerViewport.addEventListener('touchcancel', finishTouch, { passive: true });
+      }
+
+      /* ==============================================================
+       * 4. 카운터 & 타이머 설정 및 실시간 엔진 상태
+       * ============================================================== */
+      const OUTER_CIRC = 2 * Math.PI * 112; // 703.72
+      const INNER_CIRC = 2 * Math.PI * 93;  // 584.34
+
+      const icConfig = {
+        targetReps: 12,
+        intervalSec: 2.5,
+        restSec: 30,
+        sets: 3,
+        prepSec: 3
+      };
+
+      const icState = {
+        running: false,
+        paused: false,
+        phase: 'idle', // 'idle' | 'prep' | 'counting' | 'rest' | 'done'
+        currentSet: 1,
+        repInSet: 0,
+        totalRepsDone: 0,
+        phaseRemaining: 0,
+        phaseDuration: 1,
+        repElapsed: 0,
+        elapsedWorkout: 0,
+        lastTick: 0,
+        lastAnnouncedSecond: null,
+        lastAnnouncedRep: 0
+      };
+
+      const itConfig = {
+        prepSec: 5,
+        workSec: 20,
+        restSec: 10,
+        sets: 8
+      };
+
+      const itState = {
+        running: false,
+        paused: false,
+        phase: 'idle', // 'idle' | 'prep' | 'work' | 'rest' | 'done'
+        currentSet: 1,
+        phaseRemaining: 0,
+        phaseDuration: 1,
+        elapsedWorkout: 0,
+        lastTick: 0,
+        lastAnnouncedSecond: null
+      };
+
+      function getIcTotalReps() {
+        return Math.max(1, icConfig.targetReps) * Math.max(1, icConfig.sets);
+      }
+
+      function getIcTotalDuration() {
+        const sets = Math.max(1, icConfig.sets);
+        const prep = Math.max(0, icConfig.prepSec);
+        const workPerSet = Math.max(1, icConfig.targetReps) * Math.max(0.5, icConfig.intervalSec);
+        const restTotal = Math.max(0, icConfig.restSec) * Math.max(0, sets - 1);
+        return prep + (workPerSet * sets) + restTotal;
+      }
+
+      function getIcRemainingDuration() {
+        const sets = Math.max(1, icConfig.sets);
+        const reps = Math.max(1, icConfig.targetReps);
+        const interval = Math.max(0.5, icConfig.intervalSec);
+        const rest = Math.max(0, icConfig.restSec);
+        const prep = Math.max(0, icConfig.prepSec);
+
+        if (icState.phase === 'done') return 0;
+        if (icState.phase === 'idle') return getIcTotalDuration();
+        if (icState.phase === 'prep') {
+          return Math.max(0, icState.phaseRemaining) + (reps * interval * sets) + (rest * Math.max(0, sets - 1));
+        }
+        if (icState.phase === 'counting') {
+          const curSetRemain = Math.max(0, reps - icState.repInSet) * interval - Math.min(interval, Math.max(0, icState.repElapsed));
+          const futureSets = Math.max(0, sets - icState.currentSet);
+          const futureWork = futureSets * reps * interval;
+          const futureRest = futureSets * rest;
+          return Math.max(0, curSetRemain + futureWork + futureRest);
+        }
+        if (icState.phase === 'rest') {
+          const futureSets = Math.max(0, sets - icState.currentSet);
+          const futureWork = futureSets * reps * interval;
+          const futureRestAfterCurrent = Math.max(0, futureSets - 1) * rest;
+          return Math.max(0, icState.phaseRemaining + futureWork + futureRestAfterCurrent);
+        }
+        return getIcTotalDuration();
+      }
+
+      function getItTotalDuration() {
+        const sets = Math.max(1, itConfig.sets);
+        const prep = Math.max(0, itConfig.prepSec);
+        const work = Math.max(1, itConfig.workSec);
+        const rest = Math.max(0, itConfig.restSec);
+        return prep + (work * sets) + (rest * Math.max(0, sets - 1));
+      }
+
+      function getItRemainingDuration() {
+        const sets = Math.max(1, itConfig.sets);
+        const work = Math.max(1, itConfig.workSec);
+        const rest = Math.max(0, itConfig.restSec);
+        const prep = Math.max(0, itConfig.prepSec);
+
+        if (itState.phase === 'done') return 0;
+        if (itState.phase === 'idle') return getItTotalDuration();
+        if (itState.phase === 'prep') {
+          return Math.max(0, itState.phaseRemaining) + (work * sets) + (rest * Math.max(0, sets - 1));
+        }
+        if (itState.phase === 'work') {
+          const futureSets = Math.max(0, sets - itState.currentSet);
+          const curSetRest = (itState.currentSet < sets && rest > 0) ? rest : 0;
+          const futureFullSets = futureSets * (work + rest);
+          return Math.max(0, itState.phaseRemaining + curSetRest + futureFullSets);
+        }
+        if (itState.phase === 'rest') {
+          const futureSets = Math.max(0, sets - itState.currentSet);
+          const futureFullSets = futureSets * (work + rest);
+          return Math.max(0, itState.phaseRemaining + futureFullSets);
+        }
+        return getItTotalDuration();
+      }
+
+      function formatRoutineSummary(item) {
+        const u = t();
+        if (item.mode === 'counter') {
+          const s = item.settings;
+          return `${s.targetReps}${u.unitReps} · ${s.intervalSec}${u.unitSec} · ${u.rest} ${s.restSec}${u.unitSec} × ${s.sets}${u.unitSets}`;
+        }
+        const s = item.settings;
+        return `${u.work} ${s.workSec}${u.unitSec} · ${u.rest} ${s.restSec}${u.unitSec} × ${s.sets}${u.unitSets}`;
+      }
+
+      function writeCounterInputs() {
+        document.getElementById('icInputTarget').value = icConfig.targetReps;
+        document.getElementById('icInputInterval').value = icConfig.intervalSec;
+        document.getElementById('icInputRest').value = icConfig.restSec;
+        document.getElementById('icInputSets').value = icConfig.sets;
+        document.getElementById('icInputPrep').value = icConfig.prepSec;
+        updateIcSummaryUI();
+      }
+
+      function writeTimerInputs() {
+        document.getElementById('itInputPrep').value = itConfig.prepSec;
+        document.getElementById('itInputWork').value = itConfig.workSec;
+        document.getElementById('itInputRest').value = itConfig.restSec;
+        document.getElementById('itInputSets').value = itConfig.sets;
+        updateItSummaryUI();
+      }
+
+      function readCounterInputs() {
+        const target = parseInt(document.getElementById('icInputTarget').value, 10);
+        const interval = parseFloat(document.getElementById('icInputInterval').value);
+        const rest = parseInt(document.getElementById('icInputRest').value, 10);
+        const sets = parseInt(document.getElementById('icInputSets').value, 10);
+        const prep = parseInt(document.getElementById('icInputPrep').value, 10);
+
+        icConfig.targetReps = Number.isFinite(target) ? Math.min(999, Math.max(1, target)) : 12;
+        icConfig.intervalSec = Number.isFinite(interval) ? Math.min(60, Math.max(0.5, Math.round(interval * 10) / 10)) : 2.5;
+        icConfig.restSec = Number.isFinite(rest) ? Math.min(600, Math.max(0, rest)) : 30;
+        icConfig.sets = Number.isFinite(sets) ? Math.min(99, Math.max(1, sets)) : 3;
+        icConfig.prepSec = Number.isFinite(prep) ? Math.min(30, Math.max(0, prep)) : 3;
+
+        if (!icState.running && !icState.paused) {
+          resetCounterState();
+        }
+        updateIcSummaryUI();
+        renderHomeWorkoutCard();
+      }
+
+      function readTimerInputs() {
+        const prep = parseInt(document.getElementById('itInputPrep').value, 10);
+        const work = parseInt(document.getElementById('itInputWork').value, 10);
+        const rest = parseInt(document.getElementById('itInputRest').value, 10);
+        const sets = parseInt(document.getElementById('itInputSets').value, 10);
+
+        itConfig.prepSec = Number.isFinite(prep) ? Math.min(60, Math.max(0, prep)) : 5;
+        itConfig.workSec = Number.isFinite(work) ? Math.min(3600, Math.max(1, work)) : 20;
+        itConfig.restSec = Number.isFinite(rest) ? Math.min(3600, Math.max(0, rest)) : 10;
+        itConfig.sets = Number.isFinite(sets) ? Math.min(99, Math.max(1, sets)) : 8;
+
+        if (!itState.running && !itState.paused) {
+          resetTimerState();
+        }
+        updateItSummaryUI();
+        renderHomeWorkoutCard();
+      }
+
+      function updateIcSummaryUI() {
+        const u = t();
+        const totalReps = getIcTotalReps();
+        const totalSec = getIcTotalDuration();
+        document.getElementById('icBannerSpec').textContent = `${icConfig.targetReps}${u.unitReps} × ${icConfig.sets}${u.unitSets}`;
+        document.getElementById('icSummaryTotalReps').textContent = `${totalReps}${u.unitReps}`;
+        document.getElementById('icSummaryTotalTime').textContent = formatMMSS(totalSec);
+
+        const locked = icState.running || icState.paused;
+        document.getElementById('icRunningLockHint').classList.toggle('hidden', !locked);
+        document.querySelectorAll('[data-stepper="ic"], #icInputTarget, #icInputInterval, #icInputRest, #icInputSets, #icInputPrep').forEach((el) => {
+          el.disabled = locked;
+        });
+      }
+
+      function updateItSummaryUI() {
+        const u = t();
+        const totalSec = getItTotalDuration();
+        document.getElementById('itBannerSpec').textContent = `${u.work} ${itConfig.workSec}${u.unitSec} / ${u.rest} ${itConfig.restSec}${u.unitSec}`;
+        document.getElementById('itSummaryTotalSets').textContent = `${itConfig.sets}${u.unitSets}`;
+        document.getElementById('itSummaryTotalTime').textContent = formatMMSS(totalSec);
+
+        const locked = itState.running || itState.paused;
+        document.getElementById('itRunningLockHint').classList.toggle('hidden', !locked);
+        document.querySelectorAll('[data-stepper="it"], #itInputPrep, #itInputWork, #itInputRest, #itInputSets').forEach((el) => {
+          el.disabled = locked;
+        });
+      }
+
+      function resetCounterState() {
+        icState.running = false;
+        icState.paused = false;
+        icState.phase = 'idle';
+        icState.currentSet = 1;
+        icState.repInSet = 0;
+        icState.totalRepsDone = 0;
+        icState.phaseRemaining = 0;
+        icState.phaseDuration = 1;
+        icState.repElapsed = 0;
+        icState.elapsedWorkout = 0;
+        icState.lastAnnouncedSecond = null;
+        icState.lastAnnouncedRep = 0;
+        updateIcSummaryUI();
+        syncWakeLock();
+        renderHomeWorkoutCard();
+      }
+
+      function resetTimerState() {
+        itState.running = false;
+        itState.paused = false;
+        itState.phase = 'idle';
+        itState.currentSet = 1;
+        itState.phaseRemaining = 0;
+        itState.phaseDuration = 1;
+        itState.elapsedWorkout = 0;
+        itState.lastAnnouncedSecond = null;
+        updateItSummaryUI();
+        syncWakeLock();
+        renderHomeWorkoutCard();
+      }
+
+      function startCounterPhaseCounting(setNum) {
+        icState.phase = 'counting';
+        icState.currentSet = setNum;
+        icState.repInSet = 0;
+        icState.repElapsed = 0;
+        icState.phaseDuration = Math.max(0.5, icConfig.targetReps * icConfig.intervalSec);
+        icState.phaseRemaining = icState.phaseDuration;
+        icState.lastAnnouncedSecond = null;
+        icState.lastAnnouncedRep = 0;
+        playBeep('go');
+        speak(t().ttsWorkSet(setNum));
+      }
+
+      function startCounterPhaseRest(setNum) {
+        if (icConfig.restSec <= 0) {
+          if (setNum < icConfig.sets) {
+            startCounterPhaseCounting(setNum + 1);
+          } else {
+            finishCounterWorkout();
+          }
+          return;
+        }
+        icState.phase = 'rest';
+        icState.currentSet = setNum;
+        icState.phaseDuration = icConfig.restSec;
+        icState.phaseRemaining = icConfig.restSec;
+        icState.lastAnnouncedSecond = null;
+        playBeep('rest');
+        speak(t().ttsRestSec(icConfig.restSec));
+      }
+
+      function finishCounterWorkout() {
+        icState.running = false;
+        icState.paused = false;
+        icState.phase = 'done';
+        icState.phaseRemaining = 0;
+        icState.totalRepsDone = getIcTotalReps();
+        playBeep('done');
+        triggerHaptic([60, 50, 120]);
+        speak(t().ttsDone);
+        updateIcSummaryUI();
+        syncWakeLock();
+        renderHomeWorkoutCard();
+      }
+
+      function startCounterWorkout() {
+        unlockAudio();
+        if (prefs.workoutMode !== 'counter') {
+          prefs.workoutMode = 'counter';
+          savePrefs();
+        }
+        if (icState.paused && icState.phase !== 'idle' && icState.phase !== 'done') {
+          icState.paused = false;
+          icState.running = true;
+          icState.lastTick = performance.now();
+          playBeep('tick');
+          updateIcSummaryUI();
+          syncWakeLock();
+          renderHomeWorkoutCard();
+          return;
+        }
+        resetCounterState();
+        icState.running = true;
+        icState.paused = false;
+        icState.lastTick = performance.now();
+        if (icConfig.prepSec > 0) {
+          icState.phase = 'prep';
+          icState.phaseDuration = icConfig.prepSec;
+          icState.phaseRemaining = icConfig.prepSec;
+          playBeep('tick');
+          speak(t().ttsPrep);
+        } else {
+          startCounterPhaseCounting(1);
+        }
+        updateIcSummaryUI();
+        syncWakeLock();
+        renderHomeWorkoutCard();
+      }
+
+      function pauseCounterWorkout() {
+        if (!icState.running) return;
+        icState.running = false;
+        icState.paused = true;
+        if ('speechSynthesis' in window) {
+          try { window.speechSynthesis.cancel(); } catch (_) {}
+        }
+        updateIcSummaryUI();
+        syncWakeLock();
+        renderHomeWorkoutCard();
+      }
+
+      function stepCounterNext() {
+        if (icState.phase === 'idle') {
+          startCounterWorkout();
+          return;
+        }
+        if (icState.phase === 'done') {
+          resetCounterState();
+          return;
+        }
+        if (icState.phase === 'prep') {
+          startCounterPhaseCounting(1);
+        } else if (icState.phase === 'counting') {
+          const prevReps = (icState.currentSet - 1) * icConfig.targetReps;
+          icState.totalRepsDone = prevReps + icConfig.targetReps;
+          if (icState.currentSet < icConfig.sets) {
+            startCounterPhaseRest(icState.currentSet);
+          } else {
+            finishCounterWorkout();
+          }
+        } else if (icState.phase === 'rest') {
+          if (icState.currentSet < icConfig.sets) {
+            startCounterPhaseCounting(icState.currentSet + 1);
+          } else {
+            finishCounterWorkout();
+          }
+        }
+        renderHomeWorkoutCard();
+      }
+
+      function stepCounterPrev() {
+        if (icState.phase === 'idle' || icState.phase === 'done') {
+          resetCounterState();
+          return;
+        }
+        if (icState.phase === 'rest') {
+          icState.totalRepsDone = (icState.currentSet - 1) * icConfig.targetReps;
+          startCounterPhaseCounting(icState.currentSet);
+        } else if (icState.phase === 'counting') {
+          if (icState.repInSet > 0) {
+            icState.repInSet = Math.max(0, icState.repInSet - 1);
+            icState.repElapsed = 0;
+            icState.totalRepsDone = ((icState.currentSet - 1) * icConfig.targetReps) + icState.repInSet;
+            icState.phaseRemaining = Math.max(0, (icConfig.targetReps - icState.repInSet) * icConfig.intervalSec);
+            playBeep('rep');
+            speak(String(icState.repInSet), 1.2);
+          } else if (icState.currentSet > 1) {
+            icState.totalRepsDone = (icState.currentSet - 2) * icConfig.targetReps;
+            startCounterPhaseCounting(icState.currentSet - 1);
+          } else if (icConfig.prepSec > 0) {
+            icState.phase = 'prep';
+            icState.phaseDuration = icConfig.prepSec;
+            icState.phaseRemaining = icConfig.prepSec;
+            icState.totalRepsDone = 0;
+          }
+        } else if (icState.phase === 'prep') {
+          icState.phaseRemaining = icConfig.prepSec;
+        }
+        renderHomeWorkoutCard();
+      }
+
+      function startTimerPhaseWork(setNum) {
+        itState.phase = 'work';
+        itState.currentSet = setNum;
+        itState.phaseDuration = Math.max(1, itConfig.workSec);
+        itState.phaseRemaining = itState.phaseDuration;
+        itState.lastAnnouncedSecond = null;
+        playBeep('go');
+        triggerHaptic(35);
+        speak(t().ttsWorkSet(setNum));
+      }
+
+      function startTimerPhaseRest(setNum) {
+        if (itConfig.restSec <= 0 || setNum >= itConfig.sets) {
+          if (setNum < itConfig.sets) {
+            startTimerPhaseWork(setNum + 1);
+          } else {
+            finishTimerWorkout();
+          }
+          return;
+        }
+        itState.phase = 'rest';
+        itState.currentSet = setNum;
+        itState.phaseDuration = itConfig.restSec;
+        itState.phaseRemaining = itConfig.restSec;
+        itState.lastAnnouncedSecond = null;
+        playBeep('rest');
+        triggerHaptic(25);
+        speak(t().ttsRestSec(itConfig.restSec));
+      }
+
+      function finishTimerWorkout() {
+        itState.running = false;
+        itState.paused = false;
+        itState.phase = 'done';
+        itState.phaseRemaining = 0;
+        playBeep('done');
+        triggerHaptic([60, 50, 120]);
+        speak(t().ttsDone);
+        updateItSummaryUI();
+        syncWakeLock();
+        renderHomeWorkoutCard();
+      }
+
+      function startTimerWorkout() {
+        unlockAudio();
+        if (prefs.workoutMode !== 'timer') {
+          prefs.workoutMode = 'timer';
+          savePrefs();
+        }
+        if (itState.paused && itState.phase !== 'idle' && itState.phase !== 'done') {
+          itState.paused = false;
+          itState.running = true;
+          itState.lastTick = performance.now();
+          playBeep('tick');
+          updateItSummaryUI();
+          syncWakeLock();
+          renderHomeWorkoutCard();
+          return;
+        }
+        resetTimerState();
+        itState.running = true;
+        itState.paused = false;
+        itState.lastTick = performance.now();
+        if (itConfig.prepSec > 0) {
+          itState.phase = 'prep';
+          itState.phaseDuration = itConfig.prepSec;
+          itState.phaseRemaining = itConfig.prepSec;
+          playBeep('tick');
+          speak(t().ttsPrep);
+        } else {
+          startTimerPhaseWork(1);
+        }
+        updateItSummaryUI();
+        syncWakeLock();
+        renderHomeWorkoutCard();
+      }
+
+      function pauseTimerWorkout() {
+        if (!itState.running) return;
+        itState.running = false;
+        itState.paused = true;
+        if ('speechSynthesis' in window) {
+          try { window.speechSynthesis.cancel(); } catch (_) {}
+        }
+        updateItSummaryUI();
+        syncWakeLock();
+        renderHomeWorkoutCard();
+      }
+
+      function stepTimerNext() {
+        if (itState.phase === 'idle') {
+          startTimerWorkout();
+          return;
+        }
+        if (itState.phase === 'done') {
+          resetTimerState();
+          return;
+        }
+        if (itState.phase === 'prep') {
+          startTimerPhaseWork(1);
+        } else if (itState.phase === 'work') {
+          if (itState.currentSet < itConfig.sets && itConfig.restSec > 0) {
+            startTimerPhaseRest(itState.currentSet);
+          } else if (itState.currentSet < itConfig.sets) {
+            startTimerPhaseWork(itState.currentSet + 1);
+          } else {
+            finishTimerWorkout();
+          }
+        } else if (itState.phase === 'rest') {
+          if (itState.currentSet < itConfig.sets) {
+            startTimerPhaseWork(itState.currentSet + 1);
+          } else {
+            finishTimerWorkout();
+          }
+        }
+        renderHomeWorkoutCard();
+      }
+
+      function stepTimerPrev() {
+        if (itState.phase === 'idle' || itState.phase === 'done') {
+          resetTimerState();
+          return;
+        }
+        if (itState.phase === 'rest') {
+          startTimerPhaseWork(itState.currentSet);
+        } else if (itState.phase === 'work') {
+          if (itState.currentSet > 1) {
+            startTimerPhaseWork(itState.currentSet - 1);
+          } else if (itConfig.prepSec > 0) {
+            itState.phase = 'prep';
+            itState.phaseDuration = itConfig.prepSec;
+            itState.phaseRemaining = itConfig.prepSec;
+          }
+        } else if (itState.phase === 'prep') {
+          itState.phaseRemaining = itConfig.prepSec;
+        }
+        renderHomeWorkoutCard();
+      }
+
+      function advanceCounter(dtSec) {
+        if (!icState.running) return;
+        icState.elapsedWorkout += dtSec;
+
+        if (icState.phase === 'prep') {
+          icState.phaseRemaining -= dtSec;
+          const ceilSec = Math.ceil(icState.phaseRemaining);
+          if (ceilSec > 0 && ceilSec <= 3 && ceilSec !== icState.lastAnnouncedSecond) {
+            icState.lastAnnouncedSecond = ceilSec;
+            playBeep('tick');
+            speak(String(ceilSec), 1.2);
+          }
+          if (icState.phaseRemaining <= 0) {
+            startCounterPhaseCounting(1);
+          }
+        } else if (icState.phase === 'counting') {
+          icState.repElapsed += dtSec;
+          icState.phaseRemaining = Math.max(0, icState.phaseRemaining - dtSec);
+          const interval = Math.max(0.5, icConfig.intervalSec);
+
+          while (icState.repElapsed >= interval && icState.repInSet < icConfig.targetReps) {
+            icState.repElapsed -= interval;
+            icState.repInSet += 1;
+            icState.totalRepsDone = ((icState.currentSet - 1) * icConfig.targetReps) + icState.repInSet;
+
+            const isSetDone = icState.repInSet >= icConfig.targetReps;
+            playBeep(isSetDone ? 'repEnd' : 'rep');
+            triggerHaptic(isSetDone ? 35 : 14);
+            speak(String(icState.repInSet), 1.25);
+
+            if (isSetDone) {
+              icState.repElapsed = 0;
+              if (icState.currentSet < icConfig.sets) {
+                startCounterPhaseRest(icState.currentSet);
+              } else {
+                finishCounterWorkout();
+              }
+              break;
+            }
+          }
+        } else if (icState.phase === 'rest') {
+          icState.phaseRemaining -= dtSec;
+          const ceilSec = Math.ceil(icState.phaseRemaining);
+          if (ceilSec > 0 && ceilSec <= 3 && ceilSec !== icState.lastAnnouncedSecond) {
+            icState.lastAnnouncedSecond = ceilSec;
+            playBeep('tick');
+            speak(String(ceilSec), 1.2);
+          }
+          if (icState.phaseRemaining <= 0) {
+            if (icState.currentSet < icConfig.sets) {
+              startCounterPhaseCounting(icState.currentSet + 1);
+            } else {
+              finishCounterWorkout();
+            }
+          }
+        }
+      }
+
+      function advanceTimer(dtSec) {
+        if (!itState.running) return;
+        itState.elapsedWorkout += dtSec;
+        itState.phaseRemaining -= dtSec;
+
+        const ceilSec = Math.ceil(itState.phaseRemaining);
+        if (ceilSec > 0 && ceilSec <= 3 && ceilSec !== itState.lastAnnouncedSecond) {
+          itState.lastAnnouncedSecond = ceilSec;
+          playBeep('tick');
+          speak(String(ceilSec), 1.2);
+        }
+
+        if (itState.phaseRemaining <= 0) {
+          if (itState.phase === 'prep') {
+            startTimerPhaseWork(1);
+          } else if (itState.phase === 'work') {
+            if (itState.currentSet < itConfig.sets && itConfig.restSec > 0) {
+              startTimerPhaseRest(itState.currentSet);
+            } else if (itState.currentSet < itConfig.sets) {
+              startTimerPhaseWork(itState.currentSet + 1);
+            } else {
+              finishTimerWorkout();
+            }
+          } else if (itState.phase === 'rest') {
+            if (itState.currentSet < itConfig.sets) {
+              startTimerPhaseWork(itState.currentSet + 1);
+            } else {
+              finishTimerWorkout();
+            }
+          }
+        }
+      }
+
+      function engineLoop(now) {
+        const dtSec = Math.min(0.25, Math.max(0, (now - (icState.lastTick || now)) / 1000));
+        const dtIt = Math.min(0.25, Math.max(0, (now - (itState.lastTick || now)) / 1000));
+        icState.lastTick = now;
+        itState.lastTick = now;
+
+        let changed = false;
+        if (icState.running) {
+          advanceCounter(dtSec);
+          changed = true;
+        }
+        if (itState.running) {
+          advanceTimer(dtIt);
+          changed = true;
+        }
+        if (changed && prefs.activeTab === 0) {
+          renderHomeWorkoutCard();
+        }
+        requestAnimationFrame(engineLoop);
+      }
+
+      /* ==============================================================
+       * 5. 홈 화면 워크아웃 카드 렌더링 (링 글로우 & 듀얼 링)
+       * ============================================================== */
+      const PHASE_PALETTE = {
+        idle:     { stroke: '#6366f1', glow: 'rgba(99, 102, 241, 0.48)', badge: 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border-indigo-500/30', dot: 'bg-indigo-500', ambient: 'bg-indigo-500/20' },
+        prep:     { stroke: '#f59e0b', glow: 'rgba(245, 158, 11, 0.50)', badge: 'bg-amber-500/15 text-amber-600 dark:text-amber-300 border-amber-500/30', dot: 'bg-amber-500', ambient: 'bg-amber-500/20' },
+        counting: { stroke: '#10b981', glow: 'rgba(16, 185, 129, 0.50)', badge: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border-emerald-500/30', dot: 'bg-emerald-500', ambient: 'bg-emerald-500/20' },
+        work:     { stroke: '#10b981', glow: 'rgba(16, 185, 129, 0.50)', badge: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border-emerald-500/30', dot: 'bg-emerald-500', ambient: 'bg-emerald-500/20' },
+        rest:     { stroke: '#0ea5e9', glow: 'rgba(14, 165, 233, 0.50)', badge: 'bg-sky-500/15 text-sky-600 dark:text-sky-300 border-sky-500/30', dot: 'bg-sky-500', ambient: 'bg-sky-500/20' },
+        paused:   { stroke: '#f97316', glow: 'rgba(249, 115, 22, 0.50)', badge: 'bg-orange-500/15 text-orange-600 dark:text-orange-300 border-orange-500/30', dot: 'bg-orange-500', ambient: 'bg-orange-500/20' },
+        done:     { stroke: '#8b5cf6', glow: 'rgba(139, 92, 246, 0.50)', badge: 'bg-violet-500/15 text-violet-600 dark:text-violet-300 border-violet-500/30', dot: 'bg-violet-500', ambient: 'bg-violet-500/20' }
+      };
+
+      function applyRingTheme(paletteKey) {
+        const pal = PHASE_PALETTE[paletteKey] || PHASE_PALETTE.idle;
+        const outer = document.getElementById('homeOuterRing');
+        const badge = document.getElementById('homePhaseBadge');
+        const dot = document.getElementById('homePhaseDot');
+        const ambient = document.getElementById('homeAmbientGlow');
+
+        outer.setAttribute('stroke', pal.stroke);
+        outer.style.filter = `drop-shadow(0 0 10px ${pal.glow})`;
+        badge.className = `inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border shrink-0 ${pal.badge}`;
+        dot.className = `w-2 h-2 rounded-full ${pal.dot}`;
+        ambient.className = `pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2 w-64 h-36 rounded-full blur-3xl transition-colors duration-500 ${pal.ambient}`;
+
+        const activeAny = icState.running || icState.paused || itState.running || itState.paused;
+        document.getElementById('headerStatusDot').className = `w-2 h-2 rounded-full ${pal.dot} ${activeAny && !icState.paused && !itState.paused ? 'animate-ping' : ''}`;
+      }
+
+      function renderHomeWorkoutCard() {
+        const u = t();
+        const isCounter = prefs.workoutMode === 'counter';
+
+        // 모드 스위치 버튼 스타일
+        const btnC = document.getElementById('btnModeCounter');
+        const btnT = document.getElementById('btnModeTimer');
+        btnC.className = isCounter
+          ? 'px-2.5 py-1 rounded-lg text-xs font-extrabold transition bg-indigo-500 text-white shadow-sm'
+          : 'px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-500 dark:text-slate-400';
+        btnT.className = !isCounter
+          ? 'px-2.5 py-1 rounded-lg text-xs font-extrabold transition bg-emerald-500 text-white shadow-sm'
+          : 'px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-500 dark:text-slate-400';
+
+        const outerRing = document.getElementById('homeOuterRing');
+        const innerTrack = document.getElementById('homeInnerTrack');
+        const innerRing = document.getElementById('homeInnerRing');
+        const ringTop = document.getElementById('homeRingTop');
+        const ringMain = document.getElementById('homeRingMain');
+        const ringUnit = document.getElementById('homeRingUnit');
+        const ringBottom = document.getElementById('homeRingBottom');
+        const startBtn = document.getElementById('homeBtnStartPause');
+        const startIcon = document.getElementById('homeBtnStartIcon');
+        const startLabel = document.getElementById('homeBtnStartLabel');
+
+        if (isCounter) {
+          innerTrack.classList.remove('hidden');
+          innerRing.classList.remove('hidden');
+
+          const activePhase = icState.paused ? 'paused' : icState.phase;
+          const phaseTextMap = {
+            idle: u.phaseIdle,
+            prep: u.phasePrep,
+            counting: u.phaseCounting,
+            rest: u.phaseRest,
+            paused: u.phasePaused,
+            done: u.phaseDone
+          };
+          const phaseLabel = phaseTextMap[activePhase] || u.phaseIdle;
+          document.getElementById('homePhaseLabel').textContent = phaseLabel;
+          document.getElementById('headerStatusText').textContent = phaseLabel;
+          document.getElementById('homeCurrentSet').textContent = icState.currentSet;
+          document.getElementById('homeTotalSets').textContent = icConfig.sets;
+          document.getElementById('lblHomeSetUnit').textContent = u.setUnit;
+          document.getElementById('homeSpecChipText').textContent =
+            `${icConfig.targetReps}${u.unitReps} · ${icConfig.intervalSec}${u.unitSec} · ${u.rest} ${icConfig.restSec}${u.unitSec} × ${icConfig.sets}${u.unitSets}`;
+
+          applyRingTheme(activePhase);
+
+          let outerRatio = 0;
+          let innerRatio = 0;
+          if (icState.phase === 'prep' && icConfig.prepSec > 0) {
+            outerRatio = 1 - Math.max(0, Math.min(1, icState.phaseRemaining / icConfig.prepSec));
+            innerRatio = outerRatio;
+            ringTop.textContent = `${u.phasePrep} (${icConfig.targetReps}${u.unitReps} × ${icConfig.sets}${u.unitSets})`;
+            ringMain.textContent = String(Math.max(1, Math.ceil(icState.phaseRemaining)));
+            ringUnit.textContent = u.unitSec;
+            ringBottom.textContent = `${u.interval} ${icConfig.intervalSec}${u.unitSec}`;
+          } else if (icState.phase === 'rest' && icConfig.restSec > 0) {
+            outerRatio = Math.max(0, Math.min(1, icState.phaseRemaining / icConfig.restSec));
+            innerRatio = 0;
+            ringTop.textContent = `${u.phaseRest} → ${icState.currentSet + 1}${u.setUnit}`;
+            ringMain.textContent = formatMMSS(icState.phaseRemaining);
+            ringUnit.textContent = '';
+            ringBottom.textContent = `${icState.totalRepsDone} / ${getIcTotalReps()}${u.unitReps}`;
+          } else if (icState.phase === 'done') {
+            outerRatio = 1;
+            innerRatio = 1;
+            ringTop.textContent = `${getIcTotalReps()}${u.unitReps} ${u.phaseDone}`;
+            ringMain.textContent = String(getIcTotalReps());
+            ringUnit.textContent = u.unitReps;
+            ringBottom.textContent = `${u.icSummaryTime} ${formatMMSS(icState.elapsedWorkout)}`;
+          } else {
+            outerRatio = Math.max(0, Math.min(1, icState.repInSet / Math.max(1, icConfig.targetReps)));
+            const interval = Math.max(0.5, icConfig.intervalSec);
+            innerRatio = icState.phase === 'counting'
+              ? Math.max(0, Math.min(1, icState.repElapsed / interval))
+              : 0;
+            const remainTempo = Math.max(0, interval - icState.repElapsed).toFixed(1);
+            ringTop.textContent = `${u.interval} ${remainTempo}${u.unitSec}`;
+            ringMain.textContent = String(icState.repInSet);
+            ringUnit.textContent = `/ ${icConfig.targetReps}`;
+            ringBottom.textContent = `${icState.currentSet} / ${icConfig.sets} ${u.setUnit}`;
+          }
+
+          outerRing.style.strokeDashoffset = String(OUTER_CIRC * (1 - outerRatio));
+          innerRing.style.strokeDashoffset = String(INNER_CIRC * (1 - innerRatio));
+
+          const totalReps = getIcTotalReps();
+          const overallPct = icState.phase === 'done'
+            ? 100
+            : Math.max(0, Math.min(100, Math.round((icState.totalRepsDone / Math.max(1, totalReps)) * 100)));
+          document.getElementById('homeOverallBar').style.width = `${overallPct}%`;
+          document.getElementById('homeProgressLeft').textContent = `${icState.totalRepsDone} / ${totalReps}${u.unitReps} (${overallPct}%)`;
+          document.getElementById('homeProgressRight').textContent = formatMMSS(getIcRemainingDuration());
+
+          if (icState.running) {
+            startIcon.textContent = '❚❚';
+            startLabel.textContent = u.pause;
+            startBtn.className = 'flex-1 h-12 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white text-sm sm:text-base font-extrabold tracking-wide shadow-lg shadow-amber-500/35 flex items-center justify-center gap-2 transition active:scale-[0.98]';
+          } else if (icState.paused) {
+            startIcon.textContent = '▶';
+            startLabel.textContent = u.resume;
+            startBtn.className = 'flex-1 h-12 rounded-2xl bg-indigo-500 hover:bg-indigo-600 text-white text-sm sm:text-base font-extrabold tracking-wide shadow-lg shadow-indigo-500/35 flex items-center justify-center gap-2 transition active:scale-[0.98]';
+          } else if (icState.phase === 'done') {
+            startIcon.textContent = '↻';
+            startLabel.textContent = u.restart;
+            startBtn.className = 'flex-1 h-12 rounded-2xl bg-violet-500 hover:bg-violet-600 text-white text-sm sm:text-base font-extrabold tracking-wide shadow-lg shadow-violet-500/35 flex items-center justify-center gap-2 transition active:scale-[0.98]';
+          } else {
+            startIcon.textContent = '▶';
+            startLabel.textContent = u.start;
+            startBtn.className = 'flex-1 h-12 rounded-2xl bg-indigo-500 hover:bg-indigo-600 text-white text-sm sm:text-base font-extrabold tracking-wide shadow-lg shadow-indigo-500/35 flex items-center justify-center gap-2 transition active:scale-[0.98]';
+          }
+        } else {
+          innerTrack.classList.add('hidden');
+          innerRing.classList.add('hidden');
+
+          const activePhase = itState.paused ? 'paused' : itState.phase;
+          const phaseTextMap = {
+            idle: u.phaseIdle,
+            prep: u.phasePrep,
+            work: u.phaseWork,
+            rest: u.phaseRest,
+            paused: u.phasePaused,
+            done: u.phaseDone
+          };
+          const phaseLabel = phaseTextMap[activePhase] || u.phaseIdle;
+          document.getElementById('homePhaseLabel').textContent = phaseLabel;
+          document.getElementById('headerStatusText').textContent = phaseLabel;
+          document.getElementById('homeCurrentSet').textContent = itState.currentSet;
+          document.getElementById('homeTotalSets').textContent = itConfig.sets;
+          document.getElementById('lblHomeSetUnit').textContent = u.setUnit;
+          document.getElementById('homeSpecChipText').textContent =
+            `${u.work} ${itConfig.workSec}${u.unitSec} · ${u.rest} ${itConfig.restSec}${u.unitSec} × ${itConfig.sets}${u.unitSets}`;
+
+          applyRingTheme(activePhase);
+
+          let ratio = 0;
+          if (itState.phase === 'idle') {
+            ratio = 0;
+            ringTop.textContent = `${u.work} ${itConfig.workSec}${u.unitSec} / ${u.rest} ${itConfig.restSec}${u.unitSec}`;
+            ringMain.textContent = formatMMSS(itConfig.prepSec > 0 ? itConfig.prepSec : itConfig.workSec);
+            ringUnit.textContent = '';
+            ringBottom.textContent = `${itConfig.sets} ${u.unitSets}`;
+          } else if (itState.phase === 'done') {
+            ratio = 1;
+            ringTop.textContent = u.phaseDone;
+            ringMain.textContent = '00:00';
+            ringUnit.textContent = '';
+            ringBottom.textContent = `${u.icSummaryTime} ${formatMMSS(itState.elapsedWorkout)}`;
+          } else {
+            ratio = Math.max(0, Math.min(1, itState.phaseRemaining / Math.max(1, itState.phaseDuration)));
+            ringTop.textContent = phaseLabel;
+            ringMain.textContent = formatMMSS(itState.phaseRemaining);
+            ringUnit.textContent = '';
+            ringBottom.textContent = `${itState.currentSet} / ${itConfig.sets} ${u.setUnit}`;
+          }
+
+          outerRing.style.strokeDashoffset = String(OUTER_CIRC * (1 - ratio));
+
+          const totalDur = Math.max(1, getItTotalDuration());
+          const remDur = getItRemainingDuration();
+          const overallPct = itState.phase === 'done'
+            ? 100
+            : Math.max(0, Math.min(100, Math.round(((totalDur - remDur) / totalDur) * 100)));
+          document.getElementById('homeOverallBar').style.width = `${overallPct}%`;
+          document.getElementById('homeProgressLeft').textContent = `${itState.currentSet} / ${itConfig.sets} ${u.setUnit} (${overallPct}%)`;
+          document.getElementById('homeProgressRight').textContent = formatMMSS(remDur);
+
+          if (itState.running) {
+            startIcon.textContent = '❚❚';
+            startLabel.textContent = u.pause;
+            startBtn.className = 'flex-1 h-12 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white text-sm sm:text-base font-extrabold tracking-wide shadow-lg shadow-amber-500/35 flex items-center justify-center gap-2 transition active:scale-[0.98]';
+          } else if (itState.paused) {
+            startIcon.textContent = '▶';
+            startLabel.textContent = u.resume;
+            startBtn.className = 'flex-1 h-12 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white text-sm sm:text-base font-extrabold tracking-wide shadow-lg shadow-emerald-500/35 flex items-center justify-center gap-2 transition active:scale-[0.98]';
+          } else if (itState.phase === 'done') {
+            startIcon.textContent = '↻';
+            startLabel.textContent = u.restart;
+            startBtn.className = 'flex-1 h-12 rounded-2xl bg-violet-500 hover:bg-violet-600 text-white text-sm sm:text-base font-extrabold tracking-wide shadow-lg shadow-violet-500/35 flex items-center justify-center gap-2 transition active:scale-[0.98]';
+          } else {
+            startIcon.textContent = '▶';
+            startLabel.textContent = u.start;
+            startBtn.className = 'flex-1 h-12 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white text-sm sm:text-base font-extrabold tracking-wide shadow-lg shadow-emerald-500/35 flex items-center justify-center gap-2 transition active:scale-[0.98]';
+          }
+        }
+
+        document.getElementById('navRunningDot').classList.toggle('hidden', !(icState.running || itState.running));
+      }
+
+      /* ==============================================================
+       * 6. 저장된 루틴, 즐겨찾기 & 순서 변경 (드래그 + ▲/▼)
+       * ============================================================== */
+      let routines = [];
+      let currentFilter = 'all';
+      let modalMode = 'create';
+      let editingRoutineId = null;
+      let pendingSaveMode = 'counter';
+
+      function normalizeOrders() {
+        routines.sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || (a.createdAt ?? 0) - (b.createdAt ?? 0));
+        routines.forEach((item, idx) => { item.order = idx; });
+      }
+
+      function saveRoutines() {
+        normalizeOrders();
+        try {
+          localStorage.setItem(STORAGE_KEYS.ROUTINES, JSON.stringify(routines));
+        } catch (_) {}
+      }
+
+      function getDisplayRoutineName(item) {
+        if (!item.customRenamed && SEED_NAMES[item.id]) {
+          return SEED_NAMES[item.id][prefs.lang] || item.name;
+        }
+        return item.name;
+      }
+
+      function loadRoutines() {
+        try {
+          let raw = localStorage.getItem(STORAGE_KEYS.ROUTINES);
+          if (!raw) {
+            raw = localStorage.getItem(STORAGE_KEYS.LEGACY_A) || localStorage.getItem(STORAGE_KEYS.LEGACY_B);
+          }
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              routines = parsed.map((r, idx) => ({
+                id: r.id || `rt-${Date.now()}-${idx}`,
+                mode: r.mode === 'timer' ? 'timer' : 'counter',
+                name: String(r.name || 'Routine'),
+                customRenamed: Boolean(r.customRenamed),
+                favorite: Boolean(r.favorite),
+                order: typeof r.order === 'number' ? r.order : idx,
+                createdAt: r.createdAt || Date.now(),
+                settings: r.settings || {}
+              }));
+              normalizeOrders();
+              renderAllLists();
+              return;
+            }
+          }
+        } catch (_) {}
+        routines = createSeedRoutines();
+        saveRoutines();
+        renderAllLists();
+      }
+
+      function applyRoutineToConfig(item) {
+        if (item.mode === 'counter') {
+          const s = item.settings || {};
+          icConfig.targetReps = Math.min(999, Math.max(1, Number(s.targetReps) || 12));
+          icConfig.intervalSec = Math.min(60, Math.max(0.5, Number(s.intervalSec) || 2.5));
+          icConfig.restSec = Math.min(600, Math.max(0, Number(s.restSec) || 30));
+          icConfig.sets = Math.min(99, Math.max(1, Number(s.sets) || 3));
+          icConfig.prepSec = Math.min(30, Math.max(0, Number(s.prepSec) || 3));
+          prefs.workoutMode = 'counter';
+          savePrefs();
+          writeCounterInputs();
+          resetCounterState();
+        } else {
+          const s = item.settings || {};
+          itConfig.prepSec = Math.min(60, Math.max(0, Number(s.prepSec) || 5));
+          itConfig.workSec = Math.min(3600, Math.max(1, Number(s.workSec) || 20));
+          itConfig.restSec = Math.min(3600, Math.max(0, Number(s.restSec) || 10));
+          itConfig.sets = Math.min(99, Math.max(1, Number(s.sets) || 8));
+          prefs.workoutMode = 'timer';
+          savePrefs();
+          writeTimerInputs();
+          resetTimerState();
+        }
+      }
+
+      function runRoutineImmediately(id) {
+        const item = routines.find((r) => r.id === id);
+        if (!item) return;
+        const displayName = getDisplayRoutineName(item);
+        unlockAudio();
+        applyRoutineToConfig(item);
+        switchTab(0, true);
+        if (item.mode === 'counter') {
+          startCounterWorkout();
+        } else {
+          startTimerWorkout();
+        }
+        triggerHaptic(25);
+        showToast(t().toastRun(displayName));
+      }
+
+      function loadRoutineOntoHome(id) {
+        const item = routines.find((r) => r.id === id);
+        if (!item) return;
+        const displayName = getDisplayRoutineName(item);
+        applyRoutineToConfig(item);
+        switchTab(0, true);
+        triggerHaptic(15);
+        showToast(t().toastLoaded(displayName));
+      }
+
+      function toggleFavorite(id) {
+        const item = routines.find((r) => r.id === id);
+        if (!item) return;
+        item.favorite = !item.favorite;
+        saveRoutines();
+        renderAllLists();
+        triggerHaptic(15);
+        showToast(item.favorite ? t().toastFavOn : t().toastFavOff);
+      }
+
+      function moveRoutine(id, delta) {
+        normalizeOrders();
+        const idx = routines.findIndex((r) => r.id === id);
+        if (idx < 0) return;
+        const targetIdx = idx + delta;
+        if (targetIdx < 0 || targetIdx >= routines.length) return;
+        const [moved] = routines.splice(idx, 1);
+        routines.splice(targetIdx, 0, moved);
+        saveRoutines();
+        renderAllLists();
+        triggerHaptic(12);
+      }
+
+      function deleteRoutine(id) {
+        routines = routines.filter((r) => r.id !== id);
+        saveRoutines();
+        renderAllLists();
+        triggerHaptic(20);
+        showToast(t().toastDeleted);
+      }
+
+      function renderHomeFavoritesGrid() {
+        const u = t();
+        normalizeOrders();
+        const favs = routines.filter((r) => r.favorite);
+        const grid = document.getElementById('homeFavGrid');
+        const empty = document.getElementById('homeFavEmpty');
+        document.getElementById('homeFavCount').textContent = String(favs.length);
+
+        if (favs.length === 0) {
+          grid.innerHTML = '';
+          grid.classList.add('hidden');
+          empty.classList.remove('hidden');
+          return;
+        }
+
+        empty.classList.add('hidden');
+        grid.classList.remove('hidden');
+
+        grid.innerHTML = favs.map((item) => {
+          const isC = item.mode === 'counter';
+          const badgeCls = isC
+            ? 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300'
+            : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300';
+          const playCls = isC
+            ? 'bg-indigo-500 hover:bg-indigo-600 text-white'
+            : 'bg-emerald-500 hover:bg-emerald-600 text-white';
+          const name = escapeHtml(getDisplayRoutineName(item));
+          const spec = escapeHtml(formatRoutineSummary(item));
+
+          return `
+            <div data-fav-load="${escapeHtml(item.id)}"
+              class="flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 dark:bg-slate-900/75 dark:hover:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/70 cursor-pointer transition active:scale-[0.98] min-w-0">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1">
+                  <span class="px-1.5 py-0.2 rounded text-[9px] font-extrabold shrink-0 ${badgeCls}">${isC ? u.typeCounter : u.typeTimer}</span>
+                  <span class="text-[11px] font-extrabold text-slate-800 dark:text-slate-100 truncate">${name}</span>
+                </div>
+                <p class="text-[10px] text-slate-500 dark:text-slate-400 truncate tabular-nums mt-0.5">${spec}</p>
+              </div>
+              <button type="button" data-fav-run="${escapeHtml(item.id)}" title="${u.btnRun}"
+                class="w-7 h-7 rounded-lg ${playCls} flex items-center justify-center text-[11px] font-bold shrink-0 shadow-xs transition active:scale-90">
+                ▶
+              </button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderSavedList() {
+        const u = t();
+        normalizeOrders();
+        document.getElementById('savedTotalCount').textContent = String(routines.length);
+        document.getElementById('navSavedBadge').textContent = String(routines.length);
+
+        document.querySelectorAll('.routine-filter').forEach((btn) => {
+          const f = btn.dataset.filter;
+          const active = f === currentFilter;
+          btn.className = active
+            ? 'routine-filter px-3.5 py-1.5 rounded-full text-xs font-extrabold shrink-0 transition bg-indigo-500 text-white shadow-sm'
+            : 'routine-filter px-3.5 py-1.5 rounded-full text-xs font-bold shrink-0 transition bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+        });
+
+        let filtered = routines;
+        if (currentFilter === 'favorites') filtered = routines.filter((r) => r.favorite);
+        else if (currentFilter === 'counter') filtered = routines.filter((r) => r.mode === 'counter');
+        else if (currentFilter === 'timer') filtered = routines.filter((r) => r.mode === 'timer');
+
+        const container = document.getElementById('savedListContainer');
+        const emptyEl = document.getElementById('savedListEmpty');
+
+        if (filtered.length === 0) {
+          container.innerHTML = '';
+          emptyEl.classList.remove('hidden');
+          return;
+        }
+        emptyEl.classList.add('hidden');
+
+        container.innerHTML = filtered.map((item) => {
+          const globalIdx = routines.findIndex((r) => r.id === item.id);
+          const isFirst = globalIdx === 0;
+          const isLast = globalIdx === routines.length - 1;
+          const isC = item.mode === 'counter';
+          const modeTagCls = isC
+            ? 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300'
+            : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300';
+          const runBtnCls = isC
+            ? 'bg-indigo-500 hover:bg-indigo-600 text-white shadow-sm shadow-indigo-500/25'
+            : 'bg-emerald-500 hover:bg-emerald-600 text-white shadow-sm shadow-emerald-500/25';
+
+          return `
+            <div data-routine-id="${escapeHtml(item.id)}" draggable="true"
+              class="routine-card rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 p-3 flex flex-col gap-2.5 transition">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-start gap-2 min-w-0">
+                  <span class="drag-handle pt-0.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-grab active:cursor-grabbing text-sm select-none shrink-0" title="Drag">⋮⋮</span>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ${modeTagCls}">${isC ? u.typeCounter : u.typeTimer}</span>
+                      <span class="text-sm font-extrabold text-slate-900 dark:text-white truncate">${escapeHtml(getDisplayRoutineName(item))}</span>
+                    </div>
+                    <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums mt-1">${escapeHtml(formatRoutineSummary(item))}</p>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" data-move-up="${escapeHtml(item.id)}" ${isFirst ? 'disabled' : ''}
+                    class="w-7 h-7 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10px] font-bold text-slate-600 dark:text-slate-300 disabled:opacity-30 transition">▲</button>
+                  <button type="button" data-move-down="${escapeHtml(item.id)}" ${isLast ? 'disabled' : ''}
+                    class="w-7 h-7 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10px] font-bold text-slate-600 dark:text-slate-300 disabled:opacity-30 transition">▼</button>
+                  <button type="button" data-fav-toggle="${escapeHtml(item.id)}"
+                    class="w-7 h-7 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm ${item.favorite ? 'text-amber-400' : 'text-slate-400'} transition">
+                    ${item.favorite ? '★' : '☆'}
+                  </button>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-1.5 pt-1 border-t border-slate-200/70 dark:border-slate-800/80">
+                <button type="button" data-run-id="${escapeHtml(item.id)}"
+                  class="flex-1 py-2 px-3 rounded-xl ${runBtnCls} text-xs font-extrabold transition active:scale-95">
+                  ▶ ${u.btnRun}
+                </button>
+                <button type="button" data-load-id="${escapeHtml(item.id)}"
+                  class="py-2 px-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-700 dark:text-slate-200 transition active:scale-95">
+                  ${u.btnLoad}
+                </button>
+                <button type="button" data-rename-id="${escapeHtml(item.id)}"
+                  class="py-2 px-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-600 dark:text-slate-300 transition active:scale-95">
+                  ${u.btnRename}
+                </button>
+                <button type="button" data-delete-id="${escapeHtml(item.id)}"
+                  class="py-2 px-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-[11px] font-bold text-rose-600 dark:text-rose-400 transition active:scale-95">
+                  ${u.btnDelete}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        bindDragAndDrop();
+      }
+
+      function bindDragAndDrop() {
+        let draggedId = null;
+        const cards = document.querySelectorAll('#savedListContainer .routine-card');
+
+        cards.forEach((card) => {
+          card.addEventListener('dragstart', (e) => {
+            draggedId = card.dataset.routineId;
+            card.classList.add('dragging');
+            if (e.dataTransfer) {
+              e.dataTransfer.effectAllowed = 'move';
+              e.dataTransfer.setData('text/plain', draggedId);
+            }
+          });
+
+          card.addEventListener('dragend', () => {
+            card.classList.remove('dragging');
+            document.querySelectorAll('#savedListContainer .routine-card').forEach((c) => c.classList.remove('drag-over'));
+            draggedId = null;
+          });
+
+          card.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            if (card.dataset.routineId !== draggedId) {
+              card.classList.add('drag-over');
+            }
+          });
+
+          card.addEventListener('dragleave', () => {
+            card.classList.remove('drag-over');
+          });
+
+          card.addEventListener('drop', (e) => {
+            e.preventDefault();
+            card.classList.remove('drag-over');
+            const targetId = card.dataset.routineId;
+            const srcId = draggedId || (e.dataTransfer && e.dataTransfer.getData('text/plain'));
+            if (!srcId || !targetId || srcId === targetId) return;
+
+            normalizeOrders();
+            const fromIdx = routines.findIndex((r) => r.id === srcId);
+            const toIdx = routines.findIndex((r) => r.id === targetId);
+            if (fromIdx < 0 || toIdx < 0) return;
+
+            const [moved] = routines.splice(fromIdx, 1);
+            routines.splice(toIdx, 0, moved);
+            saveRoutines();
+            renderAllLists();
+            triggerHaptic(15);
+          });
+        });
+      }
+
+      function renderAllLists() {
+        renderHomeFavoritesGrid();
+        renderSavedList();
+      }
+
+      /* ==============================================================
+       * 7. 저장/수정 모달, 설정 팝업, 공유 & 5점 리뷰
+       * ============================================================== */
+      function openSaveModal(mode) {
+        const u = t();
+        pendingSaveMode = mode;
+        modalMode = 'create';
+        editingRoutineId = null;
+
+        if (mode === 'counter') readCounterInputs();
+        else readTimerInputs();
+
+        const tag = document.getElementById('modalModeTag');
+        tag.textContent = mode === 'counter' ? u.typeCounter : u.typeTimer;
+        tag.className = mode === 'counter'
+          ? 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-300'
+          : 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-300';
+
+        document.getElementById('modalTitle').textContent = u.modalSaveTitle;
+        document.getElementById('btnModalSubmit').textContent = u.submitSave;
+        document.getElementById('modalFavCheckbox').checked = true;
+
+        const suggested = mode === 'counter'
+          ? (prefs.lang === 'en'
+            ? `Counter ${icConfig.targetReps}×${icConfig.sets} (${icConfig.intervalSec}s)`
+            : `카운터 ${icConfig.targetReps}×${icConfig.sets} (${icConfig.intervalSec}초)`)
+          : (prefs.lang === 'en'
+            ? `Timer ${itConfig.workSec}/${itConfig.restSec} ×${itConfig.sets}`
+            : `타이머 ${itConfig.workSec}/${itConfig.restSec} ×${itConfig.sets}`);
+
+        document.getElementById('modalNameInput').value = suggested;
+        document.getElementById('modalSpecPreview').textContent = formatRoutineSummary({
+          mode,
+          settings: mode === 'counter' ? { ...icConfig } : { ...itConfig }
+        });
+
+        const backdrop = document.getElementById('saveModalBackdrop');
+        backdrop.classList.remove('hidden');
+        backdrop.classList.add('flex');
+        setTimeout(() => document.getElementById('modalNameInput').focus(), 60);
+      }
+
+      function openRenameModal(id) {
+        const item = routines.find((r) => r.id === id);
+        if (!item) return;
+        const u = t();
+        modalMode = 'rename';
+        editingRoutineId = id;
+        pendingSaveMode = item.mode;
+
+        const tag = document.getElementById('modalModeTag');
+        tag.textContent = item.mode === 'counter' ? u.typeCounter : u.typeTimer;
+        document.getElementById('modalTitle').textContent = u.modalRenameTitle;
+        document.getElementById('btnModalSubmit').textContent = u.submitRename;
+        document.getElementById('modalNameInput').value = getDisplayRoutineName(item);
+        document.getElementById('modalFavCheckbox').checked = Boolean(item.favorite);
+        document.getElementById('modalSpecPreview').textContent = formatRoutineSummary(item);
+
+        const backdrop = document.getElementById('saveModalBackdrop');
+        backdrop.classList.remove('hidden');
+        backdrop.classList.add('flex');
+        setTimeout(() => document.getElementById('modalNameInput').focus(), 60);
+      }
+
+      function closeSaveModal() {
+        const backdrop = document.getElementById('saveModalBackdrop');
+        backdrop.classList.add('hidden');
+        backdrop.classList.remove('flex');
+      }
+
+      function openSettingsModal() {
+        const backdrop = document.getElementById('settingsModalBackdrop');
+        backdrop.classList.remove('hidden');
+        backdrop.classList.add('flex');
+      }
+
+      function closeSettingsModal() {
+        const backdrop = document.getElementById('settingsModalBackdrop');
+        backdrop.classList.add('hidden');
+        backdrop.classList.remove('flex');
+      }
+
+      let selectedStars = 5;
+      function paintStars(stars) {
+        selectedStars = stars;
+        document.querySelectorAll('#starRatingRow button').forEach((btn) => {
+          const val = Number(btn.dataset.star);
+          btn.className = val <= stars
+            ? 'text-3xl text-amber-400 transition active:scale-125'
+            : 'text-3xl text-slate-300 dark:text-slate-700 transition active:scale-125';
+        });
+      }
+
+      function openReviewModal() {
+        closeSettingsModal();
+        paintStars(5);
+        document.getElementById('reviewCommentInput').value = '';
+        const backdrop = document.getElementById('reviewModalBackdrop');
+        backdrop.classList.remove('hidden');
+        backdrop.classList.add('flex');
+      }
+
+      function closeReviewModal() {
+        const backdrop = document.getElementById('reviewModalBackdrop');
+        backdrop.classList.add('hidden');
+        backdrop.classList.remove('flex');
+      }
+
+      async function shareApp() {
+        const u = t();
+        const title = u.appTitle;
+        const text = prefs.lang === 'en'
+          ? `${title} — Smart interval counter & interval timer workout app!`
+          : `${title} — 나만의 인터벌 카운터 & 인터벌 타이머 운동 앱!`;
+        const url = window.location.href;
+
+        if (typeof navigator.share === 'function') {
+          try {
+            await navigator.share({ title, text, url });
+            showToast(u.toastShared);
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = `${text} ${url}`;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(u.toastCopied);
+        } catch (_) {
+          showToast(u.toastCopied);
+        }
+      }
+
+      /* ==============================================================
+       * 8. 테마, 사운드/목소리/볼륨, 언어 일괄 적용 및 이벤트 바인딩
+       * ============================================================== */
+      function applyTheme() {
+        document.documentElement.classList.toggle('dark', prefs.darkMode);
+        document.getElementById('metaThemeColor').setAttribute('content', prefs.darkMode ? '#0f172a' : '#f1f5f9');
+
+        const btnLight = document.getElementById('btnThemeLight');
+        const btnDark = document.getElementById('btnThemeDark');
+        if (prefs.darkMode) {
+          btnDark.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold transition bg-indigo-500 text-white shadow-sm';
+          btnLight.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-300';
+        } else {
+          btnLight.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold transition bg-indigo-500 text-white shadow-sm';
+          btnDark.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-300';
+        }
+      }
+
+      function applySoundVoiceUI() {
+        const sOn = prefs.soundEnabled;
+        const vOn = prefs.voiceEnabled;
+        const pct = Math.round(prefs.volume * 100);
+
+        document.getElementById('txtSoundState').textContent = sOn ? 'ON' : 'OFF';
+        document.getElementById('txtSoundState').className = `text-[11px] font-extrabold mt-0.5 ${sOn ? 'text-indigo-500' : 'text-slate-400'}`;
+        document.getElementById('pillSoundSwitch').className = `w-10 h-6 rounded-full p-0.5 flex items-center transition-all ${sOn ? 'bg-indigo-500 justify-end' : 'bg-slate-300 dark:bg-slate-700 justify-start'}`;
+
+        document.getElementById('txtVoiceState').textContent = vOn ? 'ON' : 'OFF';
+        document.getElementById('txtVoiceState').className = `text-[11px] font-extrabold mt-0.5 ${vOn ? 'text-emerald-500' : 'text-slate-400'}`;
+        document.getElementById('pillVoiceSwitch').className = `w-10 h-6 rounded-full p-0.5 flex items-center transition-all ${vOn ? 'bg-emerald-500 justify-end' : 'bg-slate-300 dark:bg-slate-700 justify-start'}`;
+
+        document.getElementById('volumeRangeInput').value = String(pct);
+        document.getElementById('volumePercentText').textContent = `${pct}%`;
+      }
+
+      function applyLanguage() {
+        const u = t();
+        document.documentElement.lang = prefs.lang;
+        document.title = u.pageTitle;
+        document.getElementById('headerAppTitle').textContent = u.appTitle;
+
+        document.getElementById('lblNavHome').textContent = u.navHome;
+        document.getElementById('lblNavCounter').textContent = u.navCounter;
+        document.getElementById('lblNavTimer').textContent = u.navTimer;
+        document.getElementById('lblNavSaved').textContent = u.navSaved;
+
+        document.getElementById('lblHomeFavTitle').textContent = u.favTitle;
+        document.getElementById('lblHomeManageFav').textContent = u.manageFav;
+        document.getElementById('lblHomeFavEmpty').textContent = u.favEmpty;
+        document.getElementById('lblWakeOn').textContent = u.wakeOn;
+        document.getElementById('lblModeSwitchCounter').textContent = u.typeCounter;
+        document.getElementById('lblModeSwitchTimer').textContent = u.typeTimer;
+
+        document.getElementById('lblIcBannerTag').textContent = u.icBannerTag;
+        document.getElementById('lblIcSummaryReps').textContent = u.icSummaryReps;
+        document.getElementById('lblIcSummaryTime').textContent = u.icSummaryTime;
+        document.getElementById('lblIcSettingsHeading').textContent = u.icSettingsHeading;
+        document.getElementById('icRunningLockHint').textContent = u.lockHint;
+        document.getElementById('lblIcTarget').textContent = u.targetReps;
+        document.getElementById('lblIcInterval').textContent = u.interval;
+        document.getElementById('lblIcRest').textContent = u.icRest;
+        document.getElementById('lblIcSets').textContent = u.sets;
+        document.getElementById('lblIcPrep').textContent = u.prep;
+        document.getElementById('unitIcReps').textContent = u.unitReps;
+        document.getElementById('unitIcSec1').textContent = u.unitSec;
+        document.getElementById('unitIcSec2').textContent = u.unitSec;
+        document.getElementById('unitIcSec3').textContent = u.unitSec;
+        document.getElementById('unitIcSets').textContent = u.unitSets;
+        document.getElementById('lblBtnSaveCounter').textContent = u.btnSaveSetting;
+        document.getElementById('lblBtnStartCounterHome').textContent = u.btnStartOnHome;
+
+        document.getElementById('lblItBannerTag').textContent = u.itBannerTag;
+        document.getElementById('lblItSummarySets').textContent = u.itSummarySets;
+        document.getElementById('lblItSummaryTime').textContent = u.itSummaryTime;
+        document.getElementById('lblItSettingsHeading').textContent = u.itSettingsHeading;
+        document.getElementById('itRunningLockHint').textContent = u.lockHint;
+        document.getElementById('lblItPrep').textContent = u.prep;
+        document.getElementById('lblItWork').textContent = u.work;
+        document.getElementById('lblItRest').textContent = u.rest;
+        document.getElementById('lblItSets').textContent = u.sets;
+        document.getElementById('unitItSec1').textContent = u.unitSec;
+        document.getElementById('unitItSec2').textContent = u.unitSec;
+        document.getElementById('unitItSec3').textContent = u.unitSec;
+        document.getElementById('unitItSets').textContent = u.unitSets;
+        document.getElementById('lblBtnSaveTimer').textContent = u.btnSaveSetting;
+        document.getElementById('lblBtnStartTimerHome').textContent = u.btnStartOnHome;
+
+        document.getElementById('lblSavedTitle').textContent = u.savedTitle;
+        document.getElementById('lblSavedSubtitle').textContent = u.savedSubtitle;
+        document.getElementById('lblBtnSaveCurrent').textContent = u.btnSaveCurrent;
+        document.getElementById('lblFilterAll').textContent = u.filterAll;
+        document.getElementById('lblFilterFav').textContent = u.filterFav;
+        document.getElementById('lblFilterCounter').textContent = u.filterCounter;
+        document.getElementById('lblFilterTimer').textContent = u.filterTimer;
+        document.getElementById('lblSavedEmpty').textContent = u.savedEmpty;
+
+        document.getElementById('lblSettingsTitle').textContent = u.settingsTitle;
+        document.getElementById('lblSetLang').textContent = u.setLang;
+        document.getElementById('lblSetTheme').textContent = u.setTheme;
+        document.getElementById('lblThemeDay').textContent = u.themeDay;
+        document.getElementById('lblThemeNight').textContent = u.themeNight;
+        document.getElementById('lblSetSound').textContent = u.setSound;
+        document.getElementById('lblSetVoice').textContent = u.setVoice;
+        document.getElementById('lblSetVolume').textContent = u.setVolume;
+        document.getElementById('lblTestSound').textContent = u.testSound;
+        document.getElementById('lblShareApp').textContent = u.shareApp;
+        document.getElementById('lblWriteReview').textContent = u.writeReview;
+
+        document.getElementById('lblReviewModalTitle').textContent = u.reviewTitle;
+        document.getElementById('lblReviewDesc').textContent = u.reviewDesc;
+        document.getElementById('reviewCommentInput').placeholder = u.reviewPlaceholder;
+        document.getElementById('btnCancelReview').textContent = u.cancel;
+        document.getElementById('btnSubmitReview').textContent = u.reviewSubmit;
+
+        document.getElementById('lblModalName').textContent = u.modalName;
+        document.getElementById('lblModalFavCheck').textContent = u.modalFavCheck;
+        document.getElementById('btnModalCancel').textContent = u.cancel;
+
+        const btnKo = document.getElementById('btnLangKo');
+        const btnEn = document.getElementById('btnLangEn');
+        if (prefs.lang === 'ko') {
+          btnKo.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold transition bg-indigo-500 text-white shadow-sm';
+          btnEn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-300';
+        } else {
+          btnEn.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold transition bg-indigo-500 text-white shadow-sm';
+          btnKo.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-300';
+        }
+
+        updateIcSummaryUI();
+        updateItSummaryUI();
+        renderAllLists();
+        renderHomeWorkoutCard();
+      }
+
+      function initSteppers() {
+        let holdTimeout = null;
+        let holdInterval = null;
+
+        function clearHold() {
+          clearTimeout(holdTimeout);
+          clearInterval(holdInterval);
+          holdTimeout = null;
+          holdInterval = null;
+        }
+
+        function applyStep(btn) {
+          if (btn.disabled) return;
+          const mode = btn.dataset.stepper;
+          const targetId = btn.dataset.target;
+          const delta = parseFloat(btn.dataset.delta);
+          const input = document.getElementById(targetId);
+          if (!input) return;
+
+          const min = parseFloat(input.min ?? '-Infinity');
+          const max = parseFloat(input.max ?? 'Infinity');
+          const cur = parseFloat(input.value || '0');
+          const stepDecimals = Math.abs(delta) < 1 ? 10 : 1;
+          const next = Math.min(max, Math.max(min, Math.round((cur + delta) * stepDecimals) / stepDecimals));
+          input.value = String(next);
+          triggerHaptic(10);
+
+          if (mode === 'ic') readCounterInputs();
+          else if (mode === 'it') readTimerInputs();
+        }
+
+        document.querySelectorAll('[data-stepper]').forEach((btn) => {
+          btn.addEventListener('pointerdown', (e) => {
+            if (btn.disabled) return;
+            e.preventDefault();
+            clearHold();
+            applyStep(btn);
+            holdTimeout = setTimeout(() => {
+              holdInterval = setInterval(() => applyStep(btn), 95);
+            }, 340);
+          });
+          ['pointerup', 'pointerleave', 'pointercancel'].forEach((evt) => {
+            btn.addEventListener(evt, clearHold);
+          });
+        });
+      }
+
+      function bindEvents() {
+        // 하단 4탭 버튼 (홈 - 카운터 - 타이머 - 저장)
+        document.querySelectorAll('.nav-tab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.tab);
+            triggerHaptic(10);
+            switchTab(idx, true);
+          });
+        });
+
+        // 홈 즐겨찾기 관리 → 저장 탭
+        document.getElementById('btnHomeManageFav').addEventListener('click', () => {
+          currentFilter = 'favorites';
+          renderSavedList();
+          switchTab(3, true);
+        });
+
+        // 홈 즐겨찾기 카드 클릭(불러오기) & ▶ 버튼(바로 실행)
+        document.getElementById('homeFavGrid').addEventListener('click', (e) => {
+          const runBtn = e.target.closest('[data-fav-run]');
+          if (runBtn) {
+            e.stopPropagation();
+            runRoutineImmediately(runBtn.dataset.favRun);
+            return;
+          }
+          const card = e.target.closest('[data-fav-load]');
+          if (card) {
+            loadRoutineOntoHome(card.dataset.favLoad);
+          }
+        });
+
+        // 홈 모드 스위치 (카운터 | 타이머)
+        document.getElementById('btnModeCounter').addEventListener('click', () => {
+          if (icState.running || itState.running) return;
+          prefs.workoutMode = 'counter';
+          savePrefs();
+          renderHomeWorkoutCard();
+        });
+        document.getElementById('btnModeTimer').addEventListener('click', () => {
+          if (icState.running || itState.running) return;
+          prefs.workoutMode = 'timer';
+          savePrefs();
+          renderHomeWorkoutCard();
+        });
+
+        // 홈 세부설정 바로가기 칩 → 카운터(1) 또는 타이머(2) 탭
+        document.getElementById('btnJumpToConfig').addEventListener('click', () => {
+          switchTab(prefs.workoutMode === 'counter' ? 1 : 2, true);
+        });
+
+        // 홈 워크아웃 컨트롤
+        document.getElementById('homeBtnStartPause').addEventListener('click', () => {
+          if (prefs.workoutMode === 'counter') {
+            if (icState.running) pauseCounterWorkout();
+            else startCounterWorkout();
+          } else {
+            if (itState.running) pauseTimerWorkout();
+            else startTimerWorkout();
+          }
+        });
+
+        document.getElementById('homeBtnReset').addEventListener('click', () => {
+          triggerHaptic(15);
+          if (prefs.workoutMode === 'counter') resetCounterState();
+          else resetTimerState();
+        });
+
+        document.getElementById('homeBtnNext').addEventListener('click', () => {
+          triggerHaptic(12);
+          if (prefs.workoutMode === 'counter') stepCounterNext();
+          else stepTimerNext();
+        });
+
+        document.getElementById('homeBtnPrev').addEventListener('click', () => {
+          triggerHaptic(12);
+          if (prefs.workoutMode === 'counter') stepCounterPrev();
+          else stepTimerPrev();
+        });
+
+        // 카운터 & 타이머 입력값 변경
+        ['icInputTarget', 'icInputInterval', 'icInputRest', 'icInputSets', 'icInputPrep'].forEach((id) => {
+          document.getElementById(id).addEventListener('change', readCounterInputs);
+        });
+        ['itInputPrep', 'itInputWork', 'itInputRest', 'itInputSets'].forEach((id) => {
+          document.getElementById(id).addEventListener('change', readTimerInputs);
+        });
+
+        // 카운터 / 타이머 탭의 세팅 저장 & 홈에서 시작
+        document.getElementById('btnSaveCounterSetting').addEventListener('click', () => openSaveModal('counter'));
+        document.getElementById('btnSaveTimerSetting').addEventListener('click', () => openSaveModal('timer'));
+        document.getElementById('btnStartCounterOnHome').addEventListener('click', () => {
+          readCounterInputs();
+          switchTab(0, true);
+          startCounterWorkout();
+        });
+        document.getElementById('btnStartTimerOnHome').addEventListener('click', () => {
+          readTimerInputs();
+          switchTab(0, true);
+          startTimerWorkout();
+        });
+
+        // 저장 탭 버튼 & 필터
+        document.getElementById('btnSaveCurrentInSavedTab').addEventListener('click', () => {
+          openSaveModal(prefs.workoutMode);
+        });
+        document.querySelectorAll('.routine-filter').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            currentFilter = btn.dataset.filter;
+            renderSavedList();
+          });
+        });
+
+        // 저장 리스트 카드 액션 위임
+        document.getElementById('savedListContainer').addEventListener('click', (e) => {
+          const runBtn = e.target.closest('[data-run-id]');
+          if (runBtn) { runRoutineImmediately(runBtn.dataset.runId); return; }
+
+          const loadBtn = e.target.closest('[data-load-id]');
+          if (loadBtn) { loadRoutineOntoHome(loadBtn.dataset.loadId); return; }
+
+          const renameBtn = e.target.closest('[data-rename-id]');
+          if (renameBtn) { openRenameModal(renameBtn.dataset.renameId); return; }
+
+          const delBtn = e.target.closest('[data-delete-id]');
+          if (delBtn) { deleteRoutine(delBtn.dataset.deleteId); return; }
+
+          const favBtn = e.target.closest('[data-fav-toggle]');
+          if (favBtn) { toggleFavorite(favBtn.dataset.favToggle); return; }
+
+          const upBtn = e.target.closest('[data-move-up]');
+          if (upBtn) { moveRoutine(upBtn.dataset.moveUp, -1); return; }
+
+          const downBtn = e.target.closest('[data-move-down]');
+          if (downBtn) { moveRoutine(downBtn.dataset.moveDown, 1); }
+        });
+
+        // 저장/이름수정 모달 제출 및 닫기
+        document.getElementById('modalForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const nameInput = document.getElementById('modalNameInput');
+          const cleanName = nameInput.value.trim();
+          if (!cleanName) return;
+          const isFav = document.getElementById('modalFavCheckbox').checked;
+
+          if (modalMode === 'create') {
+            normalizeOrders();
+            const newItem = {
+              id: `rt-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+              mode: pendingSaveMode,
+              name: cleanName,
+              customRenamed: true,
+              favorite: isFav,
+              order: routines.length,
+              createdAt: Date.now(),
+              settings: pendingSaveMode === 'counter' ? { ...icConfig } : { ...itConfig }
+            };
+            routines.push(newItem);
+            saveRoutines();
+            renderAllLists();
+            closeSaveModal();
+            showToast(t().toastSaved(cleanName));
+          } else if (modalMode === 'rename' && editingRoutineId) {
+            const target = routines.find((r) => r.id === editingRoutineId);
+            if (target) {
+              target.name = cleanName;
+              target.customRenamed = true;
+              target.favorite = isFav;
+              saveRoutines();
+              renderAllLists();
+              closeSaveModal();
+              showToast(t().toastRenamed);
+            }
+          }
+        });
+
+        document.getElementById('btnModalClose').addEventListener('click', closeSaveModal);
+        document.getElementById('btnModalCancel').addEventListener('click', closeSaveModal);
+        document.getElementById('saveModalBackdrop').addEventListener('click', (e) => {
+          if (e.target.id === 'saveModalBackdrop') closeSaveModal();
+        });
+
+        // 우측 상단 ⚙️ 설정 팝업 제어
+        document.getElementById('btnOpenSettings').addEventListener('click', openSettingsModal);
+        document.getElementById('btnCloseSettings').addEventListener('click', closeSettingsModal);
+        document.getElementById('settingsModalBackdrop').addEventListener('click', (e) => {
+          if (e.target.id === 'settingsModalBackdrop') closeSettingsModal();
+        });
+
+        // 영한 전환
+        document.getElementById('btnLangKo').addEventListener('click', () => {
+          prefs.lang = 'ko';
+          savePrefs();
+          applyLanguage();
+          showToast(t().toastLang);
+        });
+        document.getElementById('btnLangEn').addEventListener('click', () => {
+          prefs.lang = 'en';
+          savePrefs();
+          applyLanguage();
+          showToast(t().toastLang);
+        });
+
+        // 주야 전환
+        document.getElementById('btnThemeLight').addEventListener('click', () => {
+          prefs.darkMode = false;
+          savePrefs();
+          applyTheme();
+        });
+        document.getElementById('btnThemeDark').addEventListener('click', () => {
+          prefs.darkMode = true;
+          savePrefs();
+          applyTheme();
+        });
+
+        // 효과음 & 목소리 안내 토글
+        document.getElementById('btnToggleSound').addEventListener('click', () => {
+          prefs.soundEnabled = !prefs.soundEnabled;
+          savePrefs();
+          applySoundVoiceUI();
+          if (prefs.soundEnabled) playBeep('tick');
+          showToast(prefs.soundEnabled ? t().toastSoundOn : t().toastSoundOff);
+        });
+
+        document.getElementById('btnToggleVoice').addEventListener('click', () => {
+          prefs.voiceEnabled = !prefs.voiceEnabled;
+          savePrefs();
+          applySoundVoiceUI();
+          if (prefs.voiceEnabled) speak(t().ttsTest, 1.1);
+          showToast(prefs.voiceEnabled ? t().toastVoiceOn : t().toastVoiceOff);
+        });
+
+        // 볼륨 조절 슬라이더 & 테스트 버튼
+        document.getElementById('volumeRangeInput').addEventListener('input', (e) => {
+          const pct = Number(e.target.value);
+          prefs.volume = Math.min(1, Math.max(0, pct / 100));
+          document.getElementById('volumePercentText').textContent = `${pct}%`;
+          savePrefs();
+        });
+
+        document.getElementById('volumeRangeInput').addEventListener('change', () => {
+          playBeep('tick');
+        });
+
+        document.getElementById('btnTestVolume').addEventListener('click', () => {
+          unlockAudio();
+          playBeep('go');
+          speak(t().ttsTest, 1.1);
+        });
+
+        // 앱 공유하기 & 리뷰 남기기
+        document.getElementById('btnShareApp').addEventListener('click', shareApp);
+        document.getElementById('btnOpenReview').addEventListener('click', openReviewModal);
+        document.getElementById('btnCloseReview').addEventListener('click', closeReviewModal);
+        document.getElementById('btnCancelReview').addEventListener('click', closeReviewModal);
+        document.getElementById('reviewModalBackdrop').addEventListener('click', (e) => {
+          if (e.target.id === 'reviewModalBackdrop') closeReviewModal();
+        });
+
+        document.getElementById('starRatingRow').addEventListener('click', (e) => {
+          const starBtn = e.target.closest('[data-star]');
+          if (starBtn) paintStars(Number(starBtn.dataset.star));
+        });
+
+        document.getElementById('reviewForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const comment = document.getElementById('reviewCommentInput').value.trim();
+          try {
+            const existing = JSON.parse(localStorage.getItem(STORAGE_KEYS.REVIEWS) || '[]');
+            existing.unshift({ stars: selectedStars, comment, createdAt: Date.now() });
+            localStorage.setItem(STORAGE_KEYS.REVIEWS, JSON.stringify(existing.slice(0, 20)));
+          } catch (_) {}
+          closeReviewModal();
+          showToast(t().toastReviewThanks(selectedStars));
+        });
+      }
+
+      // 홈 화면 중앙 가용 공간에 맞춰 원형 링을 최대 정사각형 크기로 자동 조절
+      function initRingMaximizer() {
+        const stage = document.getElementById('homeRingStage');
+        const box = document.getElementById('homeRingBox');
+        if (!stage || !box) return;
+
+        const syncRingSize = () => {
+          const w = stage.clientWidth;
+          const h = stage.clientHeight;
+          if (w <= 0 || h <= 0) return;
+          const maxSquare = Math.max(136, Math.floor(Math.min(w, h) - 2));
+          box.style.width = `${maxSquare}px`;
+          box.style.height = `${maxSquare}px`;
+          box.style.setProperty('--ring-size', `${maxSquare}px`);
+        };
+
+        syncRingSize();
+        if (typeof ResizeObserver === 'function') {
+          const ro = new ResizeObserver(syncRingSize);
+          ro.observe(stage);
+        }
+        window.addEventListener('resize', syncRingSize);
+      }
+
+      function init() {
+        loadPrefs();
+        loadRoutines();
+        writeCounterInputs();
+        writeTimerInputs();
+        applyTheme();
+        applySoundVoiceUI();
+        applyLanguage();
+        initSteppers();
+        initSwipePager();
+        initRingMaximizer();
+        bindEvents();
+        switchTab(prefs.activeTab, false);
+        requestAnimationFrame(engineLoop);
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
