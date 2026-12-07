@@ -170,294 +170,255 @@
       <div id="pagerTrack" class="flex w-[400%] h-full pager-track-anim will-change-transform" style="transform: translate3d(0%, 0, 0);">
 
         <!-- =================================================== -->
-        <!-- PANEL 0: 홈 (스크롤바 없는 한 화면 맞춤: 즐겨찾기+시작) -->
+        <!-- PANEL 0: 홈 (상단 즐겨찾기 4개 + 원형 게이지 워크아웃) -->
         <!-- =================================================== -->
         <section id="panelHome" class="pager-panel screen-fit-no-scroll px-3 py-2 flex flex-col gap-2 h-full min-h-0">
-
-          <!-- 상단 통합 ★ 즐겨찾기 2열 컴팩트 프리셋 그리드 -->
-          <div class="rounded-2xl bg-white dark:bg-[#1e293b]/95 border border-slate-200/90 dark:border-slate-700/60 shadow-sm p-2.5 flex flex-col gap-1.5 shrink-0">
-            <div class="flex items-center justify-between gap-2">
+          <!-- 상단 ★ 즐겨찾기 빠른 실행 영역 (2열 × 2행 = 4개 정확히 노출) -->
+          <div class="shrink-0 rounded-2xl bg-white dark:bg-[#1e293b] border border-slate-200/90 dark:border-slate-700/70 shadow-sm px-3 py-2 flex flex-col gap-1.5">
+            <div class="flex items-center justify-between">
               <div class="flex items-center gap-1.5">
-                <span class="text-amber-400 text-xs leading-none">★</span>
-                <h2 id="lblHomeFavTitle" class="text-xs font-extrabold text-slate-800 dark:text-slate-100">즐겨찾기</h2>
-                <span id="homeFavCount" class="px-1.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 text-[10px] font-bold tabular-nums">0</span>
+                <span class="text-amber-400 text-xs">★</span>
+                <h3 id="lblHomeFavTitle" class="text-xs font-extrabold text-slate-800 dark:text-slate-100">즐겨찾기</h3>
+                <span id="homeFavCount" class="px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-300 text-[10px] font-extrabold tabular-nums">0</span>
               </div>
-              <button id="btnHomeManageFav" type="button"
-                class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-[10px] font-bold transition active:scale-95">
+              <button id="btnHomeManageFav" type="button" class="text-[11px] font-bold text-indigo-500 hover:text-indigo-400 transition">
                 <span id="lblHomeManageFav">저장 목록 관리 →</span>
               </button>
             </div>
 
-            <!-- 2열 프리셋 카드 그리드 (최대 2줄 높이 고정, 스크롤바 비노출) -->
-            <div id="homeFavGrid" class="grid grid-cols-2 gap-1.5 max-h-[96px] overflow-y-auto no-scrollbar"></div>
+            <div id="homeFavGrid" class="grid grid-cols-2 auto-rows-[50px] gap-[6px] max-h-[106px] overflow-y-auto snap-y snap-mandatory no-scrollbar"></div>
 
-            <!-- 비어있을 때 -->
-            <div id="homeFavEmpty" class="hidden py-2 px-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-dashed border-slate-300 dark:border-slate-700 text-center">
-              <p id="lblHomeFavEmpty" class="text-[10px] text-slate-500 dark:text-slate-400 leading-snug">
+            <div id="homeFavEmpty" class="hidden py-2 text-center">
+              <p id="lblHomeFavEmpty" class="text-[11px] font-medium text-slate-500 dark:text-slate-400">
                 [저장] 탭에서 ☆ 별표를 눌러 자주 쓰는 카운터·타이머를 즐겨찾기에 등록해보세요.
               </p>
             </div>
           </div>
 
-          <!-- 메인 액티브 워크아웃 스타트 카드 (남은 세로 영역에 자동 맞춤) -->
-          <div id="homeWorkoutCard" class="flex-1 min-h-0 rounded-3xl bg-white dark:bg-[#1e293b] border border-slate-200/90 dark:border-slate-700/70 shadow-lg dark:shadow-indigo-950/30 px-3 py-2.5 flex flex-col justify-between items-center gap-1 relative overflow-hidden transition-all duration-300">
-            <!-- 페이즈 배경 글로우 -->
-            <div id="homeAmbientGlow" class="pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2 w-64 h-36 rounded-full bg-indigo-500/20 blur-3xl transition-colors duration-500"></div>
+          <!-- 메인 워크아웃 카드 -->
+          <div class="flex-1 min-h-0 relative overflow-hidden rounded-3xl bg-white dark:bg-[#1e293b] border border-slate-200/90 dark:border-slate-700/70 shadow-sm px-3.5 py-2.5 flex flex-col justify-between gap-1.5">
+            <!-- 상단 페이즈 앰비언트 글로우 -->
+            <div id="homeAmbientGlow" class="pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2 w-64 h-36 rounded-full blur-3xl transition-colors duration-500 bg-indigo-500/20"></div>
 
-            <!-- 상단 영역: 모드 스위치 + 상태 배지 -->
-            <div class="w-full flex flex-col gap-1.5 shrink-0 relative z-10">
-              <div class="w-full flex items-center justify-between gap-2">
-                <div role="group" aria-label="Workout Mode Switch" class="inline-flex p-0.5 rounded-xl bg-slate-100 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800">
-                  <button id="btnModeCounter" type="button"
-                    class="px-2.5 py-1 rounded-lg text-xs font-extrabold transition bg-indigo-500 text-white shadow-sm">
-                    <span id="lblModeSwitchCounter">카운터</span>
-                  </button>
-                  <button id="btnModeTimer" type="button"
-                    class="px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-500 dark:text-slate-400">
-                    <span id="lblModeSwitchTimer">타이머</span>
-                  </button>
-                </div>
-
-                <div class="flex items-center gap-1.5">
-                  <span id="homeWakeBadge" class="hidden items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/25 text-[10px] font-bold">
-                    ☀ <span id="lblWakeOn">화면 켜짐</span>
-                  </span>
-                  <div class="px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 text-xs font-bold tabular-nums">
-                    <span id="homeCurrentSet" class="text-indigo-600 dark:text-indigo-400">1</span>
-                    <span class="text-slate-400 mx-0.5">/</span>
-                    <span id="homeTotalSets">3</span>
-                    <span id="lblHomeSetUnit" class="text-slate-500 dark:text-slate-400 font-semibold ml-0.5">세트</span>
-                  </div>
-                </div>
+            <!-- 상단 바: 카운터/타이머 모드 스위치 + 상태 배지 & 세트 표시 -->
+            <div class="relative z-10 flex items-center justify-between gap-1.5 shrink-0">
+              <div class="inline-flex p-0.5 rounded-xl bg-slate-100 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800">
+                <button id="btnModeCounter" type="button" class="px-2.5 py-1 rounded-lg text-xs font-extrabold transition bg-indigo-500 text-white shadow-sm">
+                  <span id="lblModeSwitchCounter">카운터</span>
+                </button>
+                <button id="btnModeTimer" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-500 dark:text-slate-400">
+                  <span id="lblModeSwitchTimer">타이머</span>
+                </button>
               </div>
 
-              <!-- 상태 배지 + 세부설정 바로가기 칩 -->
-              <div class="w-full flex items-center justify-between gap-2">
-                <span id="homePhaseBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-500/30 shrink-0">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span id="homeWakeBadge" class="hidden items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30 text-[10px] font-bold shrink-0">
+                  <span>☀</span>
+                  <span id="lblWakeOn">화면 켜짐</span>
+                </span>
+                <span id="homePhaseBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border shrink-0 bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border-indigo-500/30">
                   <span id="homePhaseDot" class="w-2 h-2 rounded-full bg-indigo-500"></span>
                   <span id="homePhaseLabel">대기 중</span>
                 </span>
-
-                <button id="btnJumpToConfig" type="button"
-                  class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/90 dark:hover:bg-slate-700/90 border border-slate-200/80 dark:border-slate-700 text-[10px] sm:text-[11px] font-bold text-slate-700 dark:text-slate-200 truncate max-w-[215px] transition active:scale-95">
-                  <span id="homeSpecChipText" class="truncate tabular-nums">12회 · 2.5초 · 휴식 30초 × 3세트</span>
-                  <span class="text-indigo-500 dark:text-indigo-400 shrink-0">✎</span>
-                </button>
+                <span class="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 text-[11px] font-extrabold text-slate-700 dark:text-slate-200 tabular-nums shrink-0">
+                  <span id="homeCurrentSet">1</span>/<span id="homeTotalSets">3</span> <span id="lblHomeSetUnit">세트</span>
+                </span>
               </div>
             </div>
 
-            <!-- 중앙 반응형 원형 SVG 프로그레스 링 (가용 영역 내 최대 정사각형으로 자동 확대) -->
-            <div id="homeRingStage" class="flex-1 min-h-0 w-full relative flex items-center justify-center z-10 overflow-visible">
-              <div id="homeRingBox" style="--ring-size: 260px;" class="absolute aspect-square max-w-full max-h-full flex items-center justify-center select-none">
-                <svg class="w-full h-full -rotate-90 overflow-visible" viewBox="0 0 240 240">
-                  <!-- 바깥 메인 링 트랙 -->
-                  <circle cx="120" cy="120" r="112" fill="none" stroke-width="11"
-                    class="stroke-slate-200 dark:stroke-slate-800" />
-                  <circle id="homeOuterRing" cx="120" cy="120" r="112" fill="none" stroke-width="11"
-                    stroke-linecap="round"
-                    stroke-dasharray="703.72"
-                    stroke-dashoffset="703.72"
-                    style="filter: drop-shadow(0 0 9px rgba(99, 102, 241, 0.48));"
-                    class="stroke-indigo-500 ring-transition" />
+            <!-- 현재 세팅 요약 칩 (클릭 시 설정 탭으로 바로 이동) -->
+            <div class="relative z-10 flex justify-center shrink-0">
+              <button id="btnJumpToConfig" type="button"
+                class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100/90 hover:bg-slate-200/80 dark:bg-slate-900/75 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700/70 text-[11px] font-bold text-slate-600 dark:text-slate-300 tabular-nums transition active:scale-95 max-w-full">
+                <span id="homeSpecChipText" class="truncate">12회 · 2.5초 · 휴식 30초 × 3세트</span>
+                <span class="text-slate-400 text-[10px] shrink-0">✎</span>
+              </button>
+            </div>
 
-                  <!-- 안쪽 템포 링 트랙 (카운터 전용) -->
-                  <circle id="homeInnerTrack" cx="120" cy="120" r="93" fill="none" stroke-width="6.5"
-                    class="stroke-slate-200/80 dark:stroke-slate-800/90" />
-                  <circle id="homeInnerRing" cx="120" cy="120" r="93" fill="none" stroke-width="6.5"
-                    stroke-linecap="round"
-                    stroke-dasharray="584.34"
-                    stroke-dashoffset="584.34"
-                    class="stroke-emerald-400 ring-transition" />
+            <!-- 중앙 듀얼 원형 프로그레스 링 스테이지 (남은 공간 최대 활용) -->
+            <div id="homeRingStage" class="relative z-10 flex-1 min-h-0 w-full flex items-center justify-center py-0.5">
+              <div id="homeRingBox" class="relative flex items-center justify-center" style="width: 210px; height: 210px;">
+                <svg class="w-full h-full -rotate-90 overflow-visible" viewBox="0 0 256 256" aria-hidden="true">
+                  <!-- 외곽 트랙 & 메인 진행 링 (r=112, 둘레=703.72) -->
+                  <circle cx="128" cy="128" r="112" fill="none" stroke-width="14"
+                    class="stroke-slate-200/90 dark:stroke-slate-800"></circle>
+                  <circle id="homeOuterRing" cx="128" cy="128" r="112" fill="none" stroke="#6366f1" stroke-width="14"
+                    stroke-linecap="round" stroke-dasharray="703.72" stroke-dashoffset="703.72"
+                    class="ring-transition"></circle>
+
+                  <!-- 내부 템포 트랙 & 카운트 간격 링 (r=93, 둘레=584.34) -->
+                  <circle id="homeInnerTrack" cx="128" cy="128" r="93" fill="none" stroke-width="6"
+                    class="stroke-slate-200/70 dark:stroke-slate-800/80"></circle>
+                  <circle id="homeInnerRing" cx="128" cy="128" r="93" fill="none" stroke="#38bdf8" stroke-width="6"
+                    stroke-linecap="round" stroke-dasharray="584.34" stroke-dashoffset="584.34"
+                    class="opacity-85"></circle>
                 </svg>
 
-                <!-- 중앙 숫자/타이머 표시 -->
-                <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-4">
-                  <span id="homeRingTop"
-                    style="font-size: clamp(11px, calc(var(--ring-size, 240px) * 0.048), 16px);"
-                    class="font-semibold text-slate-500 dark:text-slate-400 tracking-wide tabular-nums mb-1 truncate max-w-[74%]">
-                    2.5초 간격 템포
-                  </span>
-                  <div class="flex items-baseline justify-center gap-1.5 tabular-nums">
-                    <span id="homeRingMain"
-                      style="font-size: clamp(2.4rem, calc(var(--ring-size, 240px) * 0.2), 4.85rem);"
-                      class="font-extrabold tracking-tight text-slate-900 dark:text-white leading-none">0</span>
-                    <span id="homeRingUnit"
-                      style="font-size: clamp(1rem, calc(var(--ring-size, 240px) * 0.082), 1.85rem);"
-                      class="font-bold text-slate-400 dark:text-slate-400">/ 12</span>
+                <!-- 링 내부 중앙 수치 텍스트 -->
+                <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-5 pointer-events-none">
+                  <span id="homeRingTop" class="text-[11px] sm:text-xs font-bold text-slate-500 dark:text-slate-400 tabular-nums truncate max-w-[85%]">카운트 간격 2.5초</span>
+                  <div class="flex items-baseline justify-center gap-1 my-0.5">
+                    <span id="homeRingMain" class="text-4xl sm:text-5xl font-black tracking-tight text-slate-900 dark:text-white tabular-nums leading-none">0</span>
+                    <span id="homeRingUnit" class="text-base sm:text-lg font-extrabold text-slate-400 dark:text-slate-400 tabular-nums">/ 12</span>
                   </div>
-                  <span id="homeRingBottom"
-                    style="font-size: clamp(10px, calc(var(--ring-size, 240px) * 0.044), 15px);"
-                    class="mt-2 px-3 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800/90 font-semibold text-slate-600 dark:text-slate-300 tabular-nums">
-                    총 예상 02:33
-                  </span>
+                  <span id="homeRingBottom" class="text-[11px] sm:text-xs font-extrabold text-slate-600 dark:text-slate-300 tabular-nums">1 / 3 세트</span>
                 </div>
               </div>
             </div>
 
-            <!-- 하단 진행률 바 + 메인 컨트롤 버튼 -->
-            <div class="w-full flex flex-col gap-2.5 shrink-0 relative z-10">
-              <div class="w-full">
-                <div class="flex items-center justify-between text-[10px] sm:text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1 tabular-nums">
-                  <span id="homeProgressLeft">누적 0 / 36회</span>
-                  <span id="homeProgressRight">남은 시간 02:33</span>
-                </div>
-                <div class="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
-                  <div id="homeOverallBar" class="h-full rounded-full bg-gradient-to-r from-indigo-500 to-emerald-400 transition-all duration-150" style="width: 0%"></div>
-                </div>
+            <!-- 전체 진행률 바 & 남은 시간 -->
+            <div class="relative z-10 flex flex-col gap-1 shrink-0">
+              <div class="flex items-center justify-between text-[11px] font-bold text-slate-500 dark:text-slate-400 tabular-nums">
+                <span id="homeProgressLeft">0 / 36회 (0%)</span>
+                <span id="homeProgressRight">02:33</span>
               </div>
-
-              <div class="w-full flex items-center justify-between gap-2">
-                <button id="homeBtnReset" type="button" title="Reset"
-                  class="w-11 h-11 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center transition active:scale-95 shrink-0">
-                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
-                    <path d="M3 3v5h5"></path>
-                  </svg>
-                </button>
-
-                <button id="homeBtnPrev" type="button" title="Previous"
-                  class="w-11 h-11 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center transition active:scale-95 shrink-0">
-                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <polygon points="19 20 9 12 19 4 19 20"></polygon>
-                    <line x1="5" y1="19" x2="5" y2="5"></line>
-                  </svg>
-                </button>
-
-                <button id="homeBtnStartPause" type="button"
-                  class="flex-1 h-12 rounded-2xl bg-indigo-500 hover:bg-indigo-600 text-white text-sm sm:text-base font-extrabold tracking-wide shadow-lg shadow-indigo-500/35 flex items-center justify-center gap-2 transition active:scale-[0.98]">
-                  <span id="homeBtnStartIcon">▶</span>
-                  <span id="homeBtnStartLabel">시작</span>
-                </button>
-
-                <button id="homeBtnNext" type="button" title="Next"
-                  class="w-11 h-11 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center transition active:scale-95 shrink-0">
-                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <polygon points="5 4 15 12 5 20 5 4"></polygon>
-                    <line x1="19" y1="5" x2="19" y2="19"></line>
-                  </svg>
-                </button>
+              <div class="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                <div id="homeOverallBar" class="h-full rounded-full bg-gradient-to-r from-indigo-500 via-sky-500 to-emerald-500 transition-all duration-200" style="width: 0%;"></div>
               </div>
+            </div>
+
+            <!-- 컨트롤 버튼 바 (초기화 / 이전 / 시작·일시정지 / 다음) -->
+            <div class="relative z-10 flex items-center gap-2 pt-0.5 shrink-0">
+              <button id="homeBtnReset" type="button" aria-label="Reset"
+                class="w-11 h-12 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700 text-slate-600 dark:text-slate-200 text-base font-extrabold flex items-center justify-center transition active:scale-95 shrink-0">
+                ↺
+              </button>
+              <button id="homeBtnPrev" type="button" aria-label="Previous"
+                class="w-11 h-12 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700 text-slate-600 dark:text-slate-200 text-xs font-extrabold flex items-center justify-center transition active:scale-95 shrink-0">
+                ◀◀
+              </button>
+              <button id="homeBtnStartPause" type="button"
+                class="flex-1 h-12 rounded-2xl bg-indigo-500 hover:bg-indigo-600 text-white text-sm sm:text-base font-extrabold tracking-wide shadow-lg shadow-indigo-500/35 flex items-center justify-center gap-2 transition active:scale-[0.98]">
+                <span id="homeBtnStartIcon">▶</span>
+                <span id="homeBtnStartLabel">시작</span>
+              </button>
+              <button id="homeBtnNext" type="button" aria-label="Next"
+                class="w-11 h-12 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700 text-slate-600 dark:text-slate-200 text-xs font-extrabold flex items-center justify-center transition active:scale-95 shrink-0">
+                ▶▶
+              </button>
             </div>
           </div>
         </section>
 
         <!-- =================================================== -->
-        <!-- PANEL 1: 카운터 (인터벌 카운터 세부 설정 화면)          -->
+        <!-- PANEL 1: 카운터 (스크롤바 없는 한 화면 맞춤 설정)       -->
         <!-- =================================================== -->
-        <section id="panelCounter" class="pager-panel px-3.5 pt-3.5 pb-6 flex flex-col gap-3.5">
+        <section id="panelCounter" class="pager-panel screen-fit-no-scroll px-3 py-2 flex flex-col gap-2 h-full min-h-0">
           <!-- 상단 실시간 요약 배너 -->
-          <div class="rounded-3xl bg-gradient-to-br from-indigo-500 to-indigo-600 text-white p-4 shadow-lg shadow-indigo-500/25 shrink-0">
+          <div class="rounded-2xl bg-gradient-to-br from-indigo-500 to-indigo-600 text-white px-3.5 py-2 shadow-md shadow-indigo-500/20 shrink-0">
             <div class="flex items-center justify-between">
               <span id="lblIcBannerTag" class="px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-bold">인터벌 카운터 설정</span>
               <span id="icBannerSpec" class="text-xs font-bold text-indigo-100 tabular-nums">12회 × 3세트</span>
             </div>
-            <div class="grid grid-cols-2 gap-3 mt-3 pt-3 border-t border-white/15">
+            <div class="grid grid-cols-2 gap-3 mt-1.5 pt-1.5 border-t border-white/15">
               <div>
                 <p id="lblIcSummaryReps" class="text-[11px] text-indigo-100 font-semibold">총 목표 횟수</p>
-                <p id="icSummaryTotalReps" class="text-2xl font-extrabold tabular-nums mt-0.5">36회</p>
+                <p id="icSummaryTotalReps" class="text-lg sm:text-xl font-extrabold tabular-nums leading-tight mt-0.5">36회</p>
               </div>
               <div class="text-right">
                 <p id="lblIcSummaryTime" class="text-[11px] text-indigo-100 font-semibold">총 예상 소요 시간</p>
-                <p id="icSummaryTotalTime" class="text-2xl font-extrabold tabular-nums mt-0.5">02:33</p>
+                <p id="icSummaryTotalTime" class="text-lg sm:text-xl font-extrabold tabular-nums leading-tight mt-0.5">02:33</p>
               </div>
             </div>
           </div>
 
-          <!-- 카운터 세부 설정 스테퍼 카드 -->
-          <div id="icSettingsCard" class="rounded-3xl bg-white dark:bg-[#1e293b] border border-slate-200/90 dark:border-slate-700/70 shadow-sm p-4 flex flex-col gap-2.5 shrink-0 transition-opacity">
-            <div class="flex items-center justify-between pb-1">
+          <!-- 카운터 세부 설정 스테퍼 카드 (한 화면 자동 맞춤) -->
+          <div id="icSettingsCard" class="flex-1 min-h-0 rounded-3xl bg-white dark:bg-[#1e293b] border border-slate-200/90 dark:border-slate-700/70 shadow-sm px-3.5 py-2.5 flex flex-col justify-between gap-1.5 transition-opacity">
+            <div class="flex items-center justify-between shrink-0">
               <h3 id="lblIcSettingsHeading" class="text-sm font-extrabold text-slate-900 dark:text-white">카운터 세부 설정</h3>
               <span id="icRunningLockHint" class="hidden text-[11px] font-bold text-amber-500">운동 중에는 설정이 잠깁니다</span>
             </div>
 
-            <!-- 1) 목표 횟수 (1~999) -->
-            <div class="flex items-center justify-between p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800">
-              <label id="lblIcTarget" for="icInputTarget" class="text-xs font-bold text-slate-700 dark:text-slate-200 pl-1">목표 횟수</label>
-              <div class="flex items-center gap-1.5">
-                <button type="button" data-stepper="ic" data-target="icInputTarget" data-delta="-1"
-                  class="w-11 h-11 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-lg font-bold text-slate-700 dark:text-slate-200 active:bg-indigo-500 active:text-white transition">−</button>
-                <div class="flex items-baseline justify-center min-w-[74px]">
-                  <input id="icInputTarget" type="number" inputmode="numeric" min="1" max="999" value="12"
-                    class="w-12 text-center bg-transparent text-base font-extrabold tabular-nums focus:outline-none" />
-                  <span id="unitIcReps" class="text-xs font-semibold text-slate-500 dark:text-slate-400">회</span>
+            <div class="flex-1 min-h-0 flex flex-col justify-evenly gap-1">
+              <!-- 1) 목표 횟수 (1~999) -->
+              <div class="flex items-center justify-between px-2.5 py-1 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800 min-h-0">
+                <label id="lblIcTarget" for="icInputTarget" class="text-xs font-bold text-slate-700 dark:text-slate-200 pl-0.5">목표 횟수</label>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" data-stepper="ic" data-target="icInputTarget" data-delta="-1"
+                    class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base font-bold text-slate-700 dark:text-slate-200 active:bg-indigo-500 active:text-white transition">−</button>
+                  <div class="flex items-baseline justify-center min-w-[68px]">
+                    <input id="icInputTarget" type="number" inputmode="numeric" min="1" max="999" value="12"
+                      class="w-11 text-center bg-transparent text-sm sm:text-base font-extrabold tabular-nums focus:outline-none" />
+                    <span id="unitIcReps" class="text-xs font-semibold text-slate-500 dark:text-slate-400">회</span>
+                  </div>
+                  <button type="button" data-stepper="ic" data-target="icInputTarget" data-delta="1"
+                    class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base font-bold text-slate-700 dark:text-slate-200 active:bg-indigo-500 active:text-white transition">+</button>
                 </div>
-                <button type="button" data-stepper="ic" data-target="icInputTarget" data-delta="1"
-                  class="w-11 h-11 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-lg font-bold text-slate-700 dark:text-slate-200 active:bg-indigo-500 active:text-white transition">+</button>
               </div>
-            </div>
 
-            <!-- 2) 카운트 간격 (0.5초 단위) -->
-            <div class="flex items-center justify-between p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800">
-              <label id="lblIcInterval" for="icInputInterval" class="text-xs font-bold text-slate-700 dark:text-slate-200 pl-1">카운트 간격</label>
-              <div class="flex items-center gap-1.5">
-                <button type="button" data-stepper="ic" data-target="icInputInterval" data-delta="-0.5"
-                  class="w-11 h-11 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-lg font-bold text-slate-700 dark:text-slate-200 active:bg-indigo-500 active:text-white transition">−</button>
-                <div class="flex items-baseline justify-center min-w-[74px]">
-                  <input id="icInputInterval" type="number" inputmode="decimal" min="0.5" max="60" step="0.5" value="2.5"
-                    class="w-12 text-center bg-transparent text-base font-extrabold tabular-nums focus:outline-none" />
-                  <span id="unitIcSec1" class="text-xs font-semibold text-slate-500 dark:text-slate-400">초</span>
+              <!-- 2) 카운트 간격 (0.5초 단위 스테퍼, 직접 입력은 0.1초 단위 허용) -->
+              <div class="flex items-center justify-between px-2.5 py-1 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800 min-h-0">
+                <label id="lblIcInterval" for="icInputInterval" class="text-xs font-bold text-slate-700 dark:text-slate-200 pl-0.5">카운트 간격</label>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" data-stepper="ic" data-target="icInputInterval" data-delta="-0.5"
+                    class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base font-bold text-slate-700 dark:text-slate-200 active:bg-indigo-500 active:text-white transition">−</button>
+                  <div class="flex items-baseline justify-center min-w-[68px]">
+                    <input id="icInputInterval" type="number" inputmode="decimal" min="0.5" max="60" step="0.1" value="2.5"
+                      class="w-11 text-center bg-transparent text-sm sm:text-base font-extrabold tabular-nums focus:outline-none" />
+                    <span id="unitIcSec1" class="text-xs font-semibold text-slate-500 dark:text-slate-400">초</span>
+                  </div>
+                  <button type="button" data-stepper="ic" data-target="icInputInterval" data-delta="0.5"
+                    class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base font-bold text-slate-700 dark:text-slate-200 active:bg-indigo-500 active:text-white transition">+</button>
                 </div>
-                <button type="button" data-stepper="ic" data-target="icInputInterval" data-delta="0.5"
-                  class="w-11 h-11 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-lg font-bold text-slate-700 dark:text-slate-200 active:bg-indigo-500 active:text-white transition">+</button>
               </div>
-            </div>
 
-            <!-- 3) 세트 간 휴식 (초) -->
-            <div class="flex items-center justify-between p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800">
-              <label id="lblIcRest" for="icInputRest" class="text-xs font-bold text-slate-700 dark:text-slate-200 pl-1">세트 간 휴식</label>
-              <div class="flex items-center gap-1.5">
-                <button type="button" data-stepper="ic" data-target="icInputRest" data-delta="-5"
-                  class="w-11 h-11 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-lg font-bold text-slate-700 dark:text-slate-200 active:bg-indigo-500 active:text-white transition">−</button>
-                <div class="flex items-baseline justify-center min-w-[74px]">
-                  <input id="icInputRest" type="number" inputmode="numeric" min="0" max="600" step="1" value="30"
-                    class="w-12 text-center bg-transparent text-base font-extrabold tabular-nums focus:outline-none" />
-                  <span id="unitIcSec2" class="text-xs font-semibold text-slate-500 dark:text-slate-400">초</span>
+              <!-- 3) 세트 간 휴식 (초) -->
+              <div class="flex items-center justify-between px-2.5 py-1 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800 min-h-0">
+                <label id="lblIcRest" for="icInputRest" class="text-xs font-bold text-slate-700 dark:text-slate-200 pl-0.5">세트 간 휴식</label>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" data-stepper="ic" data-target="icInputRest" data-delta="-5"
+                    class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base font-bold text-slate-700 dark:text-slate-200 active:bg-indigo-500 active:text-white transition">−</button>
+                  <div class="flex items-baseline justify-center min-w-[68px]">
+                    <input id="icInputRest" type="number" inputmode="numeric" min="0" max="600" step="1" value="30"
+                      class="w-11 text-center bg-transparent text-sm sm:text-base font-extrabold tabular-nums focus:outline-none" />
+                    <span id="unitIcSec2" class="text-xs font-semibold text-slate-500 dark:text-slate-400">초</span>
+                  </div>
+                  <button type="button" data-stepper="ic" data-target="icInputRest" data-delta="5"
+                    class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base font-bold text-slate-700 dark:text-slate-200 active:bg-indigo-500 active:text-white transition">+</button>
                 </div>
-                <button type="button" data-stepper="ic" data-target="icInputRest" data-delta="5"
-                  class="w-11 h-11 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-lg font-bold text-slate-700 dark:text-slate-200 active:bg-indigo-500 active:text-white transition">+</button>
               </div>
-            </div>
 
-            <!-- 4) 반복 세트 -->
-            <div class="flex items-center justify-between p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800">
-              <label id="lblIcSets" for="icInputSets" class="text-xs font-bold text-slate-700 dark:text-slate-200 pl-1">반복 세트</label>
-              <div class="flex items-center gap-1.5">
-                <button type="button" data-stepper="ic" data-target="icInputSets" data-delta="-1"
-                  class="w-11 h-11 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-lg font-bold text-slate-700 dark:text-slate-200 active:bg-indigo-500 active:text-white transition">−</button>
-                <div class="flex items-baseline justify-center min-w-[74px]">
-                  <input id="icInputSets" type="number" inputmode="numeric" min="1" max="99" step="1" value="3"
-                    class="w-12 text-center bg-transparent text-base font-extrabold tabular-nums focus:outline-none" />
-                  <span id="unitIcSets" class="text-xs font-semibold text-slate-500 dark:text-slate-400">세트</span>
+              <!-- 4) 반복 세트 -->
+              <div class="flex items-center justify-between px-2.5 py-1 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800 min-h-0">
+                <label id="lblIcSets" for="icInputSets" class="text-xs font-bold text-slate-700 dark:text-slate-200 pl-0.5">반복 세트</label>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" data-stepper="ic" data-target="icInputSets" data-delta="-1"
+                    class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base font-bold text-slate-700 dark:text-slate-200 active:bg-indigo-500 active:text-white transition">−</button>
+                  <div class="flex items-baseline justify-center min-w-[68px]">
+                    <input id="icInputSets" type="number" inputmode="numeric" min="1" max="99" step="1" value="3"
+                      class="w-11 text-center bg-transparent text-sm sm:text-base font-extrabold tabular-nums focus:outline-none" />
+                    <span id="unitIcSets" class="text-xs font-semibold text-slate-500 dark:text-slate-400">세트</span>
+                  </div>
+                  <button type="button" data-stepper="ic" data-target="icInputSets" data-delta="1"
+                    class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base font-bold text-slate-700 dark:text-slate-200 active:bg-indigo-500 active:text-white transition">+</button>
                 </div>
-                <button type="button" data-stepper="ic" data-target="icInputSets" data-delta="1"
-                  class="w-11 h-11 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-lg font-bold text-slate-700 dark:text-slate-200 active:bg-indigo-500 active:text-white transition">+</button>
               </div>
-            </div>
 
-            <!-- 5) 준비 시간 (초) -->
-            <div class="flex items-center justify-between p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800">
-              <label id="lblIcPrep" for="icInputPrep" class="text-xs font-bold text-slate-700 dark:text-slate-200 pl-1">준비 시간</label>
-              <div class="flex items-center gap-1.5">
-                <button type="button" data-stepper="ic" data-target="icInputPrep" data-delta="-1"
-                  class="w-11 h-11 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-lg font-bold text-slate-700 dark:text-slate-200 active:bg-indigo-500 active:text-white transition">−</button>
-                <div class="flex items-baseline justify-center min-w-[74px]">
-                  <input id="icInputPrep" type="number" inputmode="numeric" min="0" max="30" step="1" value="3"
-                    class="w-12 text-center bg-transparent text-base font-extrabold tabular-nums focus:outline-none" />
-                  <span id="unitIcSec3" class="text-xs font-semibold text-slate-500 dark:text-slate-400">초</span>
+              <!-- 5) 준비 시간 (초) -->
+              <div class="flex items-center justify-between px-2.5 py-1 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800 min-h-0">
+                <label id="lblIcPrep" for="icInputPrep" class="text-xs font-bold text-slate-700 dark:text-slate-200 pl-0.5">준비 시간</label>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" data-stepper="ic" data-target="icInputPrep" data-delta="-1"
+                    class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base font-bold text-slate-700 dark:text-slate-200 active:bg-indigo-500 active:text-white transition">−</button>
+                  <div class="flex items-baseline justify-center min-w-[68px]">
+                    <input id="icInputPrep" type="number" inputmode="numeric" min="0" max="30" step="1" value="3"
+                      class="w-11 text-center bg-transparent text-sm sm:text-base font-extrabold tabular-nums focus:outline-none" />
+                    <span id="unitIcSec3" class="text-xs font-semibold text-slate-500 dark:text-slate-400">초</span>
+                  </div>
+                  <button type="button" data-stepper="ic" data-target="icInputPrep" data-delta="1"
+                    class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base font-bold text-slate-700 dark:text-slate-200 active:bg-indigo-500 active:text-white transition">+</button>
                 </div>
-                <button type="button" data-stepper="ic" data-target="icInputPrep" data-delta="1"
-                  class="w-11 h-11 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-lg font-bold text-slate-700 dark:text-slate-200 active:bg-indigo-500 active:text-white transition">+</button>
               </div>
             </div>
 
             <!-- 하단 액션 버튼: 세팅 저장 / 홈에서 시작 ▶ -->
-            <div class="grid grid-cols-2 gap-2.5 pt-2">
+            <div class="grid grid-cols-2 gap-2 pt-1 shrink-0">
               <button id="btnSaveCounterSetting" type="button"
-                class="py-3.5 rounded-2xl bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/30 text-indigo-600 dark:text-indigo-300 text-xs font-extrabold transition active:scale-95">
+                class="py-2.5 rounded-2xl bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/30 text-indigo-600 dark:text-indigo-300 text-xs font-extrabold transition active:scale-95">
                 ★ <span id="lblBtnSaveCounter">세팅 저장</span>
               </button>
               <button id="btnStartCounterOnHome" type="button"
-                class="py-3.5 rounded-2xl bg-indigo-500 hover:bg-indigo-600 text-white text-xs font-extrabold shadow-md shadow-indigo-500/30 transition active:scale-95">
+                class="py-2.5 rounded-2xl bg-indigo-500 hover:bg-indigo-600 text-white text-xs font-extrabold shadow-md shadow-indigo-500/30 transition active:scale-95">
                 <span id="lblBtnStartCounterHome">홈에서 시작 ▶</span>
               </button>
             </div>
@@ -669,7 +630,7 @@
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
             </svg>
-            <span id="navSavedBadge" class="ml-1 px-1.5 py-0.2 rounded-full bg-slate-200 dark:bg-slate-800 text-[10px] font-bold text-slate-700 dark:text-slate-300 tabular-nums">4</span>
+            <span id="navSavedBadge" class="ml-1 px-1.5 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 text-[10px] font-bold text-slate-700 dark:text-slate-300 tabular-nums">4</span>
           </div>
           <span id="lblNavSaved" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">저장</span>
         </button>
@@ -678,23 +639,22 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- 팝업 1: 우측 상단 ⚙️ 설정 팝업 모달                         -->
+  <!-- 팝업 1: 우측 상단 ⚙️ 설정 팝업 모달 (화면 정중앙 표시)       -->
   <!-- ========================================================= -->
-  <div id="settingsModalBackdrop" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4">
+  <div id="settingsModalBackdrop" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
     <div role="dialog" aria-modal="true" aria-labelledby="lblSettingsTitle"
-      class="w-full sm:max-w-[400px] rounded-t-3xl sm:rounded-3xl bg-white dark:bg-[#1e293b] border-t sm:border border-slate-200 dark:border-slate-700 p-5 safe-bottom shadow-2xl flex flex-col gap-3.5 max-h-[90dvh] overflow-y-auto">
-      <div class="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-600 mx-auto -mt-1 mb-1 sm:hidden"></div>
+      class="w-full max-w-[380px] rounded-3xl bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700 p-4 sm:p-5 shadow-2xl flex flex-col gap-3 max-h-[86dvh] overflow-y-auto my-auto">
 
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <span class="text-lg">⚙️</span>
           <h3 id="lblSettingsTitle" class="text-base font-extrabold text-slate-900 dark:text-white">앱 설정</h3>
         </div>
-        <button id="btnCloseSettings" type="button" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center">✕</button>
+        <button id="btnCloseSettings" type="button" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center shrink-0">✕</button>
       </div>
 
       <!-- 1) 영한 전환 (한국어 | English) -->
-      <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800">
+      <div class="flex items-center justify-between p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800">
         <span id="lblSetLang" class="text-xs font-bold text-slate-700 dark:text-slate-200">언어 선택</span>
         <div class="inline-flex p-1 rounded-xl bg-slate-200/80 dark:bg-slate-800">
           <button id="btnLangKo" type="button" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition bg-indigo-500 text-white shadow-sm">한국어</button>
@@ -703,7 +663,7 @@
       </div>
 
       <!-- 2) 주야 모드 (☀️ 주간 | 🌙 야간) -->
-      <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800">
+      <div class="flex items-center justify-between p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800">
         <span id="lblSetTheme" class="text-xs font-bold text-slate-700 dark:text-slate-200">화면 모드</span>
         <div class="inline-flex p-1 rounded-xl bg-slate-200/80 dark:bg-slate-800">
           <button id="btnThemeLight" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-300">
@@ -716,9 +676,9 @@
       </div>
 
       <!-- 3) 효과음 & 목소리 안내 ON/OFF 토글 -->
-      <div class="grid grid-cols-2 gap-2.5">
+      <div class="grid grid-cols-2 gap-2">
         <button id="btnToggleSound" type="button"
-          class="p-3 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/70 flex items-center justify-between transition active:scale-[0.98]">
+          class="p-2.5 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/70 flex items-center justify-between transition active:scale-[0.98]">
           <div class="text-left">
             <p id="lblSetSound" class="text-xs font-bold text-slate-800 dark:text-slate-100">효과음</p>
             <p id="txtSoundState" class="text-[11px] font-extrabold text-indigo-500 mt-0.5">ON</p>
@@ -729,7 +689,7 @@
         </button>
 
         <button id="btnToggleVoice" type="button"
-          class="p-3 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/70 flex items-center justify-between transition active:scale-[0.98]">
+          class="p-2.5 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/70 flex items-center justify-between transition active:scale-[0.98]">
           <div class="text-left">
             <p id="lblSetVoice" class="text-xs font-bold text-slate-800 dark:text-slate-100">목소리 안내</p>
             <p id="txtVoiceState" class="text-[11px] font-extrabold text-emerald-500 mt-0.5">ON</p>
@@ -741,7 +701,7 @@
       </div>
 
       <!-- 4) 볼륨 조절 슬라이더 (0~100% + 테스트 사운드) -->
-      <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 flex flex-col gap-2.5">
+      <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 flex flex-col gap-2">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-1.5">
             <span class="text-sm">🔊</span>
@@ -760,14 +720,14 @@
       </div>
 
       <!-- 5) 앱 공유하기 & 리뷰 남기기 버튼 -->
-      <div class="grid grid-cols-2 gap-2.5 pt-0.5">
+      <div class="grid grid-cols-2 gap-2 pt-0.5">
         <button id="btnShareApp" type="button"
-          class="py-3 px-3 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-extrabold text-slate-800 dark:text-slate-100 flex items-center justify-center gap-1.5 transition active:scale-95">
+          class="py-2.5 px-3 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-extrabold text-slate-800 dark:text-slate-100 flex items-center justify-center gap-1.5 transition active:scale-95">
           <span>🔗</span>
           <span id="lblShareApp">앱 공유하기</span>
         </button>
         <button id="btnOpenReview" type="button"
-          class="py-3 px-3 rounded-2xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-xs font-extrabold text-amber-600 dark:text-amber-300 flex items-center justify-center gap-1.5 transition active:scale-95">
+          class="py-2.5 px-3 rounded-2xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-xs font-extrabold text-amber-600 dark:text-amber-300 flex items-center justify-center gap-1.5 transition active:scale-95">
           <span>⭐</span>
           <span id="lblWriteReview">리뷰 남기기</span>
         </button>
@@ -776,20 +736,19 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- 팝업 2: 5점 별점 리뷰 남기기 모달                          -->
+  <!-- 팝업 2: 5점 별점 리뷰 남기기 모달 (화면 정중앙 표시)         -->
   <!-- ========================================================= -->
-  <div id="reviewModalBackdrop" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4">
+  <div id="reviewModalBackdrop" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
     <div role="dialog" aria-modal="true" aria-labelledby="lblReviewModalTitle"
-      class="w-full sm:max-w-[390px] rounded-t-3xl sm:rounded-3xl bg-white dark:bg-[#1e293b] border-t sm:border border-slate-200 dark:border-slate-700 p-5 safe-bottom shadow-2xl">
-      <div class="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-600 mx-auto mb-3 sm:hidden"></div>
+      class="w-full max-w-[375px] rounded-3xl bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700 p-4 sm:p-5 shadow-2xl max-h-[86dvh] overflow-y-auto my-auto">
 
       <div class="flex items-center justify-between mb-2">
         <h3 id="lblReviewModalTitle" class="text-base font-extrabold text-slate-900 dark:text-white">인터벌 카운터&amp;타이머 리뷰 남기기</h3>
-        <button id="btnCloseReview" type="button" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center">✕</button>
+        <button id="btnCloseReview" type="button" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center shrink-0">✕</button>
       </div>
       <p id="lblReviewDesc" class="text-xs text-slate-500 dark:text-slate-400 mb-3">앱이 운동에 도움이 되셨나요? 별점과 의견을 남겨주세요!</p>
 
-      <form id="reviewForm" class="flex flex-col gap-3.5">
+      <form id="reviewForm" class="flex flex-col gap-3">
         <!-- 5점 별점 선택 -->
         <div id="starRatingRow" class="flex items-center justify-center gap-2 py-2 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800">
           <button type="button" data-star="1" class="text-3xl text-amber-400 transition active:scale-125">★</button>
@@ -800,15 +759,15 @@
         </div>
 
         <textarea id="reviewCommentInput" rows="3" maxlength="200" placeholder="좋았던 점이나 개선 의견을 자유롭게 적어주세요."
-          class="w-full p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-medium focus:outline-none focus:border-indigo-500 resize-none"></textarea>
+          class="w-full p-3 rounded-2xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-medium focus:outline-none focus:border-indigo-500 resize-none"></textarea>
 
-        <div class="grid grid-cols-2 gap-2.5">
+        <div class="grid grid-cols-2 gap-2">
           <button id="btnCancelReview" type="button"
-            class="py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-600 dark:text-slate-300 transition active:scale-95">
+            class="py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-600 dark:text-slate-300 transition active:scale-95">
             취소
           </button>
           <button id="btnSubmitReview" type="submit"
-            class="py-3 rounded-2xl bg-indigo-500 hover:bg-indigo-600 text-white text-xs font-extrabold shadow-md shadow-indigo-500/30 transition active:scale-95">
+            class="py-2.5 rounded-2xl bg-indigo-500 hover:bg-indigo-600 text-white text-xs font-extrabold shadow-md shadow-indigo-500/30 transition active:scale-95">
             리뷰 등록
           </button>
         </div>
@@ -817,134 +776,133 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- 팝업 3: 세팅 저장 / 세부사항 수정 팝업 모달                -->
+  <!-- 팝업 3: 세팅 저장 / 세부사항 수정 팝업 모달 (화면 정중앙 표시)-->
   <!-- ========================================================= -->
-  <div id="saveModalBackdrop" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4">
+  <div id="saveModalBackdrop" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
     <div role="dialog" aria-modal="true" aria-labelledby="modalTitle"
-      class="w-full sm:max-w-[400px] rounded-t-3xl sm:rounded-3xl bg-white dark:bg-[#1e293b] border-t sm:border border-slate-200 dark:border-slate-700 p-5 safe-bottom shadow-2xl max-h-[90dvh] overflow-y-auto">
-      <div class="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-600 mx-auto mb-3 sm:hidden"></div>
+      class="w-full max-w-[385px] rounded-3xl bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700 p-4 sm:p-5 shadow-2xl max-h-[86dvh] overflow-y-auto my-auto">
 
-      <div class="flex items-center justify-between mb-2">
+      <div class="flex items-center justify-between mb-1.5">
         <div class="flex items-center gap-2">
           <span id="modalModeTag" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">카운터</span>
           <h3 id="modalTitle" class="text-base font-extrabold text-slate-900 dark:text-white">세팅 저장</h3>
         </div>
-        <button id="btnModalClose" type="button" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center">✕</button>
+        <button id="btnModalClose" type="button" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center shrink-0">✕</button>
       </div>
 
-      <p id="modalSpecPreview" class="text-xs font-semibold text-slate-500 dark:text-slate-400 tabular-nums mb-3.5">
+      <p id="modalSpecPreview" class="text-xs font-semibold text-slate-500 dark:text-slate-400 tabular-nums mb-2.5">
         12회 · 2.5초 간격 · 휴식 30초 × 3세트
       </p>
 
-      <form id="modalForm" class="flex flex-col gap-3">
+      <form id="modalForm" class="flex flex-col gap-2.5">
         <div>
-          <label id="lblModalName" for="modalNameInput" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">세팅 이름</label>
+          <label id="lblModalName" for="modalNameInput" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">세팅 이름</label>
           <input id="modalNameInput" type="text" maxlength="40" required
-            class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-bold focus:outline-none focus:border-indigo-500" />
+            class="w-full px-3.5 py-2 rounded-2xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-bold focus:outline-none focus:border-indigo-500" />
         </div>
 
         <!-- 저장된 항목 수정 시 세부 수치(횟수/시간/세트 등) 팝업 편집 -->
-        <div id="modalEditParamsBox" class="hidden rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 p-3 flex flex-col gap-2">
+        <div id="modalEditParamsBox" class="hidden rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 p-2.5 flex flex-col gap-1.5">
           <p id="lblModalParamsHeading" class="text-[11px] font-extrabold text-slate-600 dark:text-slate-300">세부 설정 수정</p>
 
           <!-- 카운터 세부 수정 -->
-          <div id="modalCounterParams" class="flex flex-col gap-1.5">
-            <div class="flex items-center justify-between rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700 px-2.5 py-1.5">
+          <div id="modalCounterParams" class="flex flex-col gap-1">
+            <div class="flex items-center justify-between rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700 px-2.5 py-1">
               <label id="lblModalIcTarget" for="modalIcTarget" class="text-xs font-bold text-slate-600 dark:text-slate-300">목표 횟수</label>
               <div class="flex items-center gap-1.5">
-                <button type="button" data-modal-step="modalIcTarget" data-delta="-1" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-700 text-sm font-extrabold text-slate-700 dark:text-slate-200 active:bg-indigo-500 active:text-white transition">−</button>
+                <button type="button" data-modal-step="modalIcTarget" data-delta="-1" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-700 text-sm font-extrabold text-slate-700 dark:text-slate-200 active:bg-indigo-500 active:text-white transition">−</button>
                 <input id="modalIcTarget" type="number" inputmode="numeric" min="1" max="999" step="1"
-                  class="w-12 text-center bg-transparent text-sm font-extrabold tabular-nums focus:outline-none" />
-                <button type="button" data-modal-step="modalIcTarget" data-delta="1" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-700 text-sm font-extrabold text-slate-700 dark:text-slate-200 active:bg-indigo-500 active:text-white transition">+</button>
+                  class="w-11 text-center bg-transparent text-sm font-extrabold tabular-nums focus:outline-none" />
+                <button type="button" data-modal-step="modalIcTarget" data-delta="1" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-700 text-sm font-extrabold text-slate-700 dark:text-slate-200 active:bg-indigo-500 active:text-white transition">+</button>
               </div>
             </div>
 
-            <div class="flex items-center justify-between rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700 px-2.5 py-1.5">
+            <div class="flex items-center justify-between rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700 px-2.5 py-1">
               <label id="lblModalIcInterval" for="modalIcInterval" class="text-xs font-bold text-slate-600 dark:text-slate-300">카운트 간격(초)</label>
               <div class="flex items-center gap-1.5">
-                <button type="button" data-modal-step="modalIcInterval" data-delta="-0.5" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-700 text-sm font-extrabold text-slate-700 dark:text-slate-200 active:bg-indigo-500 active:text-white transition">−</button>
-                <input id="modalIcInterval" type="number" inputmode="decimal" min="0.5" max="60" step="0.5"
-                  class="w-12 text-center bg-transparent text-sm font-extrabold tabular-nums focus:outline-none" />
-                <button type="button" data-modal-step="modalIcInterval" data-delta="0.5" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-700 text-sm font-extrabold text-slate-700 dark:text-slate-200 active:bg-indigo-500 active:text-white transition">+</button>
+                <button type="button" data-modal-step="modalIcInterval" data-delta="-0.5" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-700 text-sm font-extrabold text-slate-700 dark:text-slate-200 active:bg-indigo-500 active:text-white transition">−</button>
+                <input id="modalIcInterval" type="number" inputmode="decimal" min="0.5" max="60" step="0.1"
+                  class="w-11 text-center bg-transparent text-sm font-extrabold tabular-nums focus:outline-none" />
+                <button type="button" data-modal-step="modalIcInterval" data-delta="0.5" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-700 text-sm font-extrabold text-slate-700 dark:text-slate-200 active:bg-indigo-500 active:text-white transition">+</button>
               </div>
             </div>
 
-            <div class="flex items-center justify-between rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700 px-2.5 py-1.5">
+            <div class="flex items-center justify-between rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700 px-2.5 py-1">
               <label id="lblModalIcRest" for="modalIcRest" class="text-xs font-bold text-slate-600 dark:text-slate-300">세트 간 휴식(초)</label>
               <div class="flex items-center gap-1.5">
-                <button type="button" data-modal-step="modalIcRest" data-delta="-5" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-700 text-sm font-extrabold text-slate-700 dark:text-slate-200 active:bg-indigo-500 active:text-white transition">−</button>
+                <button type="button" data-modal-step="modalIcRest" data-delta="-5" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-700 text-sm font-extrabold text-slate-700 dark:text-slate-200 active:bg-indigo-500 active:text-white transition">−</button>
                 <input id="modalIcRest" type="number" inputmode="numeric" min="0" max="600" step="1"
-                  class="w-12 text-center bg-transparent text-sm font-extrabold tabular-nums focus:outline-none" />
-                <button type="button" data-modal-step="modalIcRest" data-delta="5" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-700 text-sm font-extrabold text-slate-700 dark:text-slate-200 active:bg-indigo-500 active:text-white transition">+</button>
+                  class="w-11 text-center bg-transparent text-sm font-extrabold tabular-nums focus:outline-none" />
+                <button type="button" data-modal-step="modalIcRest" data-delta="5" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-700 text-sm font-extrabold text-slate-700 dark:text-slate-200 active:bg-indigo-500 active:text-white transition">+</button>
               </div>
             </div>
 
-            <div class="flex items-center justify-between rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700 px-2.5 py-1.5">
+            <div class="flex items-center justify-between rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700 px-2.5 py-1">
               <label id="lblModalIcSets" for="modalIcSets" class="text-xs font-bold text-slate-600 dark:text-slate-300">반복 세트</label>
               <div class="flex items-center gap-1.5">
-                <button type="button" data-modal-step="modalIcSets" data-delta="-1" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-700 text-sm font-extrabold text-slate-700 dark:text-slate-200 active:bg-indigo-500 active:text-white transition">−</button>
+                <button type="button" data-modal-step="modalIcSets" data-delta="-1" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-700 text-sm font-extrabold text-slate-700 dark:text-slate-200 active:bg-indigo-500 active:text-white transition">−</button>
                 <input id="modalIcSets" type="number" inputmode="numeric" min="1" max="99" step="1"
-                  class="w-12 text-center bg-transparent text-sm font-extrabold tabular-nums focus:outline-none" />
-                <button type="button" data-modal-step="modalIcSets" data-delta="1" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-700 text-sm font-extrabold text-slate-700 dark:text-slate-200 active:bg-indigo-500 active:text-white transition">+</button>
+                  class="w-11 text-center bg-transparent text-sm font-extrabold tabular-nums focus:outline-none" />
+                <button type="button" data-modal-step="modalIcSets" data-delta="1" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-700 text-sm font-extrabold text-slate-700 dark:text-slate-200 active:bg-indigo-500 active:text-white transition">+</button>
               </div>
             </div>
 
-            <div class="flex items-center justify-between rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700 px-2.5 py-1.5">
+            <div class="flex items-center justify-between rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700 px-2.5 py-1">
               <label id="lblModalIcPrep" for="modalIcPrep" class="text-xs font-bold text-slate-600 dark:text-slate-300">준비 시간(초)</label>
               <div class="flex items-center gap-1.5">
-                <button type="button" data-modal-step="modalIcPrep" data-delta="-1" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-700 text-sm font-extrabold text-slate-700 dark:text-slate-200 active:bg-indigo-500 active:text-white transition">−</button>
+                <button type="button" data-modal-step="modalIcPrep" data-delta="-1" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-700 text-sm font-extrabold text-slate-700 dark:text-slate-200 active:bg-indigo-500 active:text-white transition">−</button>
                 <input id="modalIcPrep" type="number" inputmode="numeric" min="0" max="30" step="1"
-                  class="w-12 text-center bg-transparent text-sm font-extrabold tabular-nums focus:outline-none" />
-                <button type="button" data-modal-step="modalIcPrep" data-delta="1" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-700 text-sm font-extrabold text-slate-700 dark:text-slate-200 active:bg-indigo-500 active:text-white transition">+</button>
+                  class="w-11 text-center bg-transparent text-sm font-extrabold tabular-nums focus:outline-none" />
+                <button type="button" data-modal-step="modalIcPrep" data-delta="1" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-700 text-sm font-extrabold text-slate-700 dark:text-slate-200 active:bg-indigo-500 active:text-white transition">+</button>
               </div>
             </div>
           </div>
 
           <!-- 타이머 세부 수정 -->
-          <div id="modalTimerParams" class="hidden flex-col gap-1.5">
-            <div class="flex items-center justify-between rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700 px-2.5 py-1.5">
+          <div id="modalTimerParams" class="hidden flex-col gap-1">
+            <div class="flex items-center justify-between rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700 px-2.5 py-1">
               <label id="lblModalItPrep" for="modalItPrep" class="text-xs font-bold text-slate-600 dark:text-slate-300">준비 시간(초)</label>
               <div class="flex items-center gap-1.5">
-                <button type="button" data-modal-step="modalItPrep" data-delta="-1" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-700 text-sm font-extrabold text-slate-700 dark:text-slate-200 active:bg-emerald-500 active:text-white transition">−</button>
+                <button type="button" data-modal-step="modalItPrep" data-delta="-1" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-700 text-sm font-extrabold text-slate-700 dark:text-slate-200 active:bg-emerald-500 active:text-white transition">−</button>
                 <input id="modalItPrep" type="number" inputmode="numeric" min="0" max="60" step="1"
-                  class="w-12 text-center bg-transparent text-sm font-extrabold tabular-nums focus:outline-none" />
-                <button type="button" data-modal-step="modalItPrep" data-delta="1" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-700 text-sm font-extrabold text-slate-700 dark:text-slate-200 active:bg-emerald-500 active:text-white transition">+</button>
+                  class="w-11 text-center bg-transparent text-sm font-extrabold tabular-nums focus:outline-none" />
+                <button type="button" data-modal-step="modalItPrep" data-delta="1" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-700 text-sm font-extrabold text-slate-700 dark:text-slate-200 active:bg-emerald-500 active:text-white transition">+</button>
               </div>
             </div>
 
-            <div class="flex items-center justify-between rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700 px-2.5 py-1.5">
+            <div class="flex items-center justify-between rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700 px-2.5 py-1">
               <label id="lblModalItWork" for="modalItWork" class="text-xs font-bold text-slate-600 dark:text-slate-300">운동 시간(초)</label>
               <div class="flex items-center gap-1.5">
-                <button type="button" data-modal-step="modalItWork" data-delta="-5" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-700 text-sm font-extrabold text-slate-700 dark:text-slate-200 active:bg-emerald-500 active:text-white transition">−</button>
+                <button type="button" data-modal-step="modalItWork" data-delta="-5" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-700 text-sm font-extrabold text-slate-700 dark:text-slate-200 active:bg-emerald-500 active:text-white transition">−</button>
                 <input id="modalItWork" type="number" inputmode="numeric" min="1" max="3600" step="1"
-                  class="w-12 text-center bg-transparent text-sm font-extrabold tabular-nums focus:outline-none" />
-                <button type="button" data-modal-step="modalItWork" data-delta="5" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-700 text-sm font-extrabold text-slate-700 dark:text-slate-200 active:bg-emerald-500 active:text-white transition">+</button>
+                  class="w-11 text-center bg-transparent text-sm font-extrabold tabular-nums focus:outline-none" />
+                <button type="button" data-modal-step="modalItWork" data-delta="5" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-700 text-sm font-extrabold text-slate-700 dark:text-slate-200 active:bg-emerald-500 active:text-white transition">+</button>
               </div>
             </div>
 
-            <div class="flex items-center justify-between rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700 px-2.5 py-1.5">
+            <div class="flex items-center justify-between rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700 px-2.5 py-1">
               <label id="lblModalItRest" for="modalItRest" class="text-xs font-bold text-slate-600 dark:text-slate-300">휴식 시간(초)</label>
               <div class="flex items-center gap-1.5">
-                <button type="button" data-modal-step="modalItRest" data-delta="-5" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-700 text-sm font-extrabold text-slate-700 dark:text-slate-200 active:bg-emerald-500 active:text-white transition">−</button>
+                <button type="button" data-modal-step="modalItRest" data-delta="-5" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-700 text-sm font-extrabold text-slate-700 dark:text-slate-200 active:bg-emerald-500 active:text-white transition">−</button>
                 <input id="modalItRest" type="number" inputmode="numeric" min="0" max="3600" step="1"
-                  class="w-12 text-center bg-transparent text-sm font-extrabold tabular-nums focus:outline-none" />
-                <button type="button" data-modal-step="modalItRest" data-delta="5" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-700 text-sm font-extrabold text-slate-700 dark:text-slate-200 active:bg-emerald-500 active:text-white transition">+</button>
+                  class="w-11 text-center bg-transparent text-sm font-extrabold tabular-nums focus:outline-none" />
+                <button type="button" data-modal-step="modalItRest" data-delta="5" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-700 text-sm font-extrabold text-slate-700 dark:text-slate-200 active:bg-emerald-500 active:text-white transition">+</button>
               </div>
             </div>
 
-            <div class="flex items-center justify-between rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700 px-2.5 py-1.5">
+            <div class="flex items-center justify-between rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700 px-2.5 py-1">
               <label id="lblModalItSets" for="modalItSets" class="text-xs font-bold text-slate-600 dark:text-slate-300">반복 세트</label>
               <div class="flex items-center gap-1.5">
-                <button type="button" data-modal-step="modalItSets" data-delta="-1" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-700 text-sm font-extrabold text-slate-700 dark:text-slate-200 active:bg-emerald-500 active:text-white transition">−</button>
+                <button type="button" data-modal-step="modalItSets" data-delta="-1" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-700 text-sm font-extrabold text-slate-700 dark:text-slate-200 active:bg-emerald-500 active:text-white transition">−</button>
                 <input id="modalItSets" type="number" inputmode="numeric" min="1" max="99" step="1"
-                  class="w-12 text-center bg-transparent text-sm font-extrabold tabular-nums focus:outline-none" />
-                <button type="button" data-modal-step="modalItSets" data-delta="1" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-700 text-sm font-extrabold text-slate-700 dark:text-slate-200 active:bg-emerald-500 active:text-white transition">+</button>
+                  class="w-11 text-center bg-transparent text-sm font-extrabold tabular-nums focus:outline-none" />
+                <button type="button" data-modal-step="modalItSets" data-delta="1" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-700 text-sm font-extrabold text-slate-700 dark:text-slate-200 active:bg-emerald-500 active:text-white transition">+</button>
               </div>
             </div>
           </div>
         </div>
 
-        <label for="modalFavCheckbox" class="flex items-center justify-between p-3 rounded-2xl bg-amber-500/10 border border-amber-500/25 cursor-pointer">
+        <label for="modalFavCheckbox" class="flex items-center justify-between p-2.5 rounded-2xl bg-amber-500/10 border border-amber-500/25 cursor-pointer">
           <div class="flex items-center gap-2">
             <span class="text-amber-400 text-base">★</span>
             <span id="lblModalFavCheck" class="text-xs font-bold text-slate-800 dark:text-slate-100">즐겨찾기에 바로 추가</span>
@@ -952,13 +910,13 @@
           <input id="modalFavCheckbox" type="checkbox" class="w-5 h-5 accent-indigo-500 rounded" />
         </label>
 
-        <div class="grid grid-cols-2 gap-2.5 pt-0.5">
+        <div class="grid grid-cols-2 gap-2 pt-0.5">
           <button id="btnModalCancel" type="button"
-            class="py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-600 dark:text-slate-300 transition active:scale-95">
+            class="py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-600 dark:text-slate-300 transition active:scale-95">
             취소
           </button>
           <button id="btnModalSubmit" type="submit"
-            class="py-3 rounded-2xl bg-indigo-500 hover:bg-indigo-600 text-white text-xs font-extrabold shadow-md shadow-indigo-500/30 transition active:scale-95">
+            class="py-2.5 rounded-2xl bg-indigo-500 hover:bg-indigo-600 text-white text-xs font-extrabold shadow-md shadow-indigo-500/30 transition active:scale-95">
             저장하기
           </button>
         </div>
@@ -1090,7 +1048,8 @@
           toastRenamed: '저장 내용이 수정되었습니다',
           toastDeleted: '삭제되었습니다',
           toastFavOn: '★ 즐겨찾기에 추가됨',
-          toastFavOff: '즐겨찾기에서 해제됨'
+          toastFavOff: '즐겨찾기에서 해제됨',
+          toastModeLocked: '운동 중에는 모드를 전환할 수 없습니다'
         },
         en: {
           appTitle: 'Interval Counter & Timer',
@@ -1193,7 +1152,8 @@
           toastRenamed: 'Saved setting updated',
           toastDeleted: 'Routine deleted',
           toastFavOn: '★ Added to Favorites',
-          toastFavOff: 'Removed from Favorites'
+          toastFavOff: 'Removed from Favorites',
+          toastModeLocked: 'Pause or reset before switching mode'
         }
       };
 
@@ -1419,6 +1379,17 @@
         queuedFollowupTimer = null;
       }
 
+      // 초기화 또는 일시정지 시 대기 중이거나 재생 중인 모든 TTS 발화를 즉시 정리
+      function stopAllSpeech() {
+        clearQueuedFollowupSpeech();
+        clearTimeout(ttsWatchdogTimer);
+        ttsWatchdogTimer = null;
+        activeUtteranceRef = null;
+        if ('speechSynthesis' in window) {
+          try { window.speechSynthesis.cancel(); } catch (_) {}
+        }
+      }
+
       function speakNowRaw(text, rate) {
         try {
           const synth = window.speechSynthesis;
@@ -1452,8 +1423,8 @@
             synth.resume();
           }
 
-          // WebView 폴리필 또는 iOS에서 onend가 누락될 경우를 대비한 안전 폴백 타이머
-          const estMs = Math.max(650, Math.min(2200, text.length * 190));
+          // WebView 폴리필 또는 iOS에서 onend가 누락될 경우를 대비한 안전 폴백 타이머 (두 자릿수 카운트 발화 잘림 방지)
+          const estMs = Math.max(1150, Math.min(2800, text.length * 240));
           clearTimeout(queuedFollowupTimer);
           queuedFollowupTimer = setTimeout(flushFollowup, estMs);
         } catch (_) {}
@@ -1557,6 +1528,10 @@
           lbl.className = isActive
             ? activeText
             : 'text-[11px] font-semibold text-slate-500 dark:text-slate-400';
+        }
+
+        if (clamped === 0) {
+          renderHomeWorkoutCard();
         }
       }
 
@@ -1757,15 +1732,18 @@
           return Math.max(0, itState.phaseRemaining) + (work * sets) + (rest * Math.max(0, sets - 1));
         }
         if (itState.phase === 'work') {
+          // 마지막 세트 종료 후에는 휴식이 없으므로 남은 휴식 횟수는 futureSets개와 정확히 일치
           const futureSets = Math.max(0, sets - itState.currentSet);
-          const curSetRest = (itState.currentSet < sets && rest > 0) ? rest : 0;
-          const futureFullSets = futureSets * (work + rest);
-          return Math.max(0, itState.phaseRemaining + curSetRest + futureFullSets);
+          const futureWork = futureSets * work;
+          const futureRest = futureSets * rest;
+          return Math.max(0, itState.phaseRemaining + futureWork + futureRest);
         }
         if (itState.phase === 'rest') {
+          // 현재 진행 중인 휴식 이후에 남은 휴식 횟수는 (futureSets - 1)개
           const futureSets = Math.max(0, sets - itState.currentSet);
-          const futureFullSets = futureSets * (work + rest);
-          return Math.max(0, itState.phaseRemaining + futureFullSets);
+          const futureWork = futureSets * work;
+          const futureRestAfterCurrent = Math.max(0, futureSets - 1) * rest;
+          return Math.max(0, itState.phaseRemaining + futureWork + futureRestAfterCurrent);
         }
         return getItTotalDuration();
       }
@@ -1851,7 +1829,7 @@
         icState.elapsedWorkout = 0;
         icState.lastAnnouncedSecond = null;
         icState.lastAnnouncedRep = 0;
-        clearQueuedFollowupSpeech();
+        stopAllSpeech();
         updateIcSummaryUI();
         syncWakeLock();
         renderHomeWorkoutCard();
@@ -1866,7 +1844,7 @@
         itState.phaseDuration = 1;
         itState.elapsedWorkout = 0;
         itState.lastAnnouncedSecond = null;
-        clearQueuedFollowupSpeech();
+        stopAllSpeech();
         updateItSummaryUI();
         syncWakeLock();
         renderHomeWorkoutCard();
@@ -1959,6 +1937,10 @@
 
       function startCounterWorkout() {
         unlockAudio();
+        // 타이머가 실행 중이거나 일시정지 상태였다면 중복 실행 방지를 위해 정리
+        if (itState.running || itState.paused || itState.phase !== 'idle') {
+          resetTimerState();
+        }
         if (prefs.workoutMode !== 'counter') {
           prefs.workoutMode = 'counter';
           savePrefs();
@@ -1995,10 +1977,7 @@
         if (!icState.running) return;
         icState.running = false;
         icState.paused = true;
-        clearQueuedFollowupSpeech();
-        if ('speechSynthesis' in window) {
-          try { window.speechSynthesis.cancel(); } catch (_) {}
-        }
+        stopAllSpeech();
         updateIcSummaryUI();
         syncWakeLock();
         renderHomeWorkoutCard();
@@ -2048,7 +2027,9 @@
             icState.totalRepsDone = ((icState.currentSet - 1) * icConfig.targetReps) + icState.repInSet;
             icState.phaseRemaining = Math.max(0, (icConfig.targetReps - icState.repInSet) * icConfig.intervalSec);
             playBeep('rep');
-            speak(String(icState.repInSet), 1.2);
+            if (icState.repInSet > 0) {
+              speak(String(icState.repInSet), 1.2);
+            }
           } else if (icState.currentSet > 1) {
             icState.totalRepsDone = (icState.currentSet - 2) * icConfig.targetReps;
             startCounterPhaseCounting(icState.currentSet - 1);
@@ -2056,6 +2037,11 @@
             icState.phase = 'prep';
             icState.phaseDuration = icConfig.prepSec;
             icState.phaseRemaining = icConfig.prepSec;
+            icState.totalRepsDone = 0;
+          } else {
+            icState.repElapsed = 0;
+            icState.phaseDuration = Math.max(0.5, icConfig.targetReps * icConfig.intervalSec);
+            icState.phaseRemaining = icState.phaseDuration;
             icState.totalRepsDone = 0;
           }
         } else if (icState.phase === 'prep') {
@@ -2109,6 +2095,10 @@
 
       function startTimerWorkout() {
         unlockAudio();
+        // 카운터가 실행 중이거나 일시정지 상태였다면 중복 실행 방지를 위해 정리
+        if (icState.running || icState.paused || icState.phase !== 'idle') {
+          resetCounterState();
+        }
         if (prefs.workoutMode !== 'timer') {
           prefs.workoutMode = 'timer';
           savePrefs();
@@ -2145,10 +2135,7 @@
         if (!itState.running) return;
         itState.running = false;
         itState.paused = true;
-        clearQueuedFollowupSpeech();
-        if ('speechSynthesis' in window) {
-          try { window.speechSynthesis.cancel(); } catch (_) {}
-        }
+        stopAllSpeech();
         updateItSummaryUI();
         syncWakeLock();
         renderHomeWorkoutCard();
@@ -2197,6 +2184,9 @@
             itState.phase = 'prep';
             itState.phaseDuration = itConfig.prepSec;
             itState.phaseRemaining = itConfig.prepSec;
+          } else {
+            itState.phaseDuration = Math.max(1, itConfig.workSec);
+            itState.phaseRemaining = itState.phaseDuration;
           }
         } else if (itState.phase === 'prep') {
           itState.phaseRemaining = itConfig.prepSec;
@@ -2310,8 +2300,10 @@
           advanceTimer(dtIt);
           changed = true;
         }
-        if (changed && prefs.activeTab === 0) {
+        if (changed) {
           renderHomeWorkoutCard();
+          if (prefs.activeTab === 1 && icState.running) updateIcSummaryUI();
+          if (prefs.activeTab === 2 && itState.running) updateItSummaryUI();
         }
         requestAnimationFrame(engineLoop);
       }
@@ -2596,6 +2588,9 @@
 
       function applyRoutineToConfig(item) {
         if (item.mode === 'counter') {
+          if (itState.running || itState.paused || itState.phase !== 'idle') {
+            resetTimerState();
+          }
           const s = item.settings || {};
           icConfig.targetReps = Math.min(999, Math.max(1, safeNum(s.targetReps, 12)));
           icConfig.intervalSec = Math.min(60, Math.max(0.5, safeNum(s.intervalSec, 2.5)));
@@ -2607,6 +2602,9 @@
           writeCounterInputs();
           resetCounterState();
         } else {
+          if (icState.running || icState.paused || icState.phase !== 'idle') {
+            resetCounterState();
+          }
           const s = item.settings || {};
           itConfig.prepSec = Math.min(60, Math.max(0, safeNum(s.prepSec, 5)));
           itConfig.workSec = Math.min(3600, Math.max(1, safeNum(s.workSec, 20)));
@@ -2655,14 +2653,28 @@
         showToast(item.favorite ? t().toastFavOn : t().toastFavOff);
       }
 
+      function getFilteredRoutines() {
+        if (currentFilter === 'favorites') return routines.filter((r) => r.favorite);
+        if (currentFilter === 'counter') return routines.filter((r) => r.mode === 'counter');
+        if (currentFilter === 'timer') return routines.filter((r) => r.mode === 'timer');
+        return routines;
+      }
+
       function moveRoutine(id, delta) {
         normalizeOrders();
-        const idx = routines.findIndex((r) => r.id === id);
-        if (idx < 0) return;
-        const targetIdx = idx + delta;
-        if (targetIdx < 0 || targetIdx >= routines.length) return;
-        const [moved] = routines.splice(idx, 1);
-        routines.splice(targetIdx, 0, moved);
+        const filtered = getFilteredRoutines();
+        const filteredIdx = filtered.findIndex((r) => r.id === id);
+        if (filteredIdx < 0) return;
+        const targetFilteredIdx = filteredIdx + delta;
+        if (targetFilteredIdx < 0 || targetFilteredIdx >= filtered.length) return;
+
+        const neighborId = filtered[targetFilteredIdx].id;
+        const fromGlobalIdx = routines.findIndex((r) => r.id === id);
+        const toGlobalIdx = routines.findIndex((r) => r.id === neighborId);
+        if (fromGlobalIdx < 0 || toGlobalIdx < 0) return;
+
+        const [moved] = routines.splice(fromGlobalIdx, 1);
+        routines.splice(toGlobalIdx, 0, moved);
         saveRoutines();
         renderAllLists();
         triggerHaptic(12);
@@ -2707,16 +2719,16 @@
 
           return `
             <div data-fav-load="${escapeHtml(item.id)}"
-              class="flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 dark:bg-slate-900/75 dark:hover:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/70 cursor-pointer transition active:scale-[0.98] min-w-0">
+              class="h-[50px] snap-start flex items-center justify-between gap-1.5 px-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 dark:bg-slate-900/75 dark:hover:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/70 cursor-pointer transition active:scale-[0.98] min-w-0">
               <div class="min-w-0 flex-1">
-                <div class="flex items-center gap-1">
-                  <span class="px-1.5 py-0.2 rounded text-[9px] font-extrabold shrink-0 ${badgeCls}">${isC ? u.typeCounter : u.typeTimer}</span>
+                <div class="flex items-center gap-1 leading-tight">
+                  <span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold leading-none shrink-0 ${badgeCls}">${isC ? u.typeCounter : u.typeTimer}</span>
                   <span class="text-[11px] font-extrabold text-slate-800 dark:text-slate-100 truncate">${name}</span>
                 </div>
-                <p class="text-[10px] text-slate-500 dark:text-slate-400 truncate tabular-nums mt-0.5">${spec}</p>
+                <p class="text-[10px] leading-tight text-slate-500 dark:text-slate-400 truncate tabular-nums mt-1">${spec}</p>
               </div>
               <button type="button" data-fav-run="${escapeHtml(item.id)}" title="${u.btnRun}"
-                class="w-7 h-7 rounded-lg ${playCls} flex items-center justify-center text-[11px] font-bold shrink-0 shadow-xs transition active:scale-90">
+                class="w-7 h-7 rounded-lg ${playCls} flex items-center justify-center text-[11px] font-bold shrink-0 shadow-sm transition active:scale-90">
                 ▶
               </button>
             </div>
@@ -2738,10 +2750,7 @@
             : 'routine-filter px-3.5 py-1.5 rounded-full text-xs font-bold shrink-0 transition bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
         });
 
-        let filtered = routines;
-        if (currentFilter === 'favorites') filtered = routines.filter((r) => r.favorite);
-        else if (currentFilter === 'counter') filtered = routines.filter((r) => r.mode === 'counter');
-        else if (currentFilter === 'timer') filtered = routines.filter((r) => r.mode === 'timer');
+        const filtered = getFilteredRoutines();
 
         const container = document.getElementById('savedListContainer');
         const emptyEl = document.getElementById('savedListEmpty');
@@ -2753,10 +2762,9 @@
         }
         emptyEl.classList.add('hidden');
 
-        container.innerHTML = filtered.map((item) => {
-          const globalIdx = routines.findIndex((r) => r.id === item.id);
-          const isFirst = globalIdx === 0;
-          const isLast = globalIdx === routines.length - 1;
+        container.innerHTML = filtered.map((item, filteredIdx) => {
+          const isFirst = filteredIdx === 0;
+          const isLast = filteredIdx === filtered.length - 1;
           const isC = item.mode === 'counter';
           const modeTagCls = isC
             ? 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300'
@@ -3060,11 +3068,13 @@
         const text = prefs.lang === 'en'
           ? `${title} — Smart interval counter & interval timer workout app!`
           : `${title} — 나만의 인터벌 카운터 & 인터벌 타이머 운동 앱!`;
-        const url = window.location.href;
+        const isWebUrl = /^https?:\/\//i.test(window.location.href);
+        const url = isWebUrl ? window.location.href : '';
 
         if (typeof navigator.share === 'function') {
           try {
-            await navigator.share({ title, text, url });
+            const sharePayload = isWebUrl ? { title, text, url } : { title, text };
+            await navigator.share(sharePayload);
             showToast(u.toastShared);
             return;
           } catch (err) {
@@ -3074,7 +3084,7 @@
 
         try {
           const ta = document.createElement('textarea');
-          ta.value = `${text} ${url}`;
+          ta.value = isWebUrl ? `${text} ${url}` : text;
           ta.style.position = 'fixed';
           ta.style.opacity = '0';
           document.body.appendChild(ta);
@@ -3252,7 +3262,8 @@
 
           const min = parseFloat(input.min ?? '-Infinity');
           const max = parseFloat(input.max ?? 'Infinity');
-          const cur = parseFloat(input.value || '0');
+          const rawCur = parseFloat(input.value);
+          const cur = Number.isFinite(rawCur) ? rawCur : (Number.isFinite(min) ? min : 0);
           const stepDecimals = Math.abs(delta) < 1 ? 10 : 1;
           const next = Math.min(max, Math.max(min, Math.round((cur + delta) * stepDecimals) / stepDecimals));
           input.value = String(next);
@@ -3317,13 +3328,25 @@
         });
 
         document.getElementById('btnModeCounter').addEventListener('click', () => {
-          if (icState.running || itState.running) return;
+          if (icState.running || itState.running) {
+            showToast(t().toastModeLocked);
+            return;
+          }
+          if (itState.paused || itState.phase === 'done') {
+            resetTimerState();
+          }
           prefs.workoutMode = 'counter';
           savePrefs();
           renderHomeWorkoutCard();
         });
         document.getElementById('btnModeTimer').addEventListener('click', () => {
-          if (icState.running || itState.running) return;
+          if (icState.running || itState.running) {
+            showToast(t().toastModeLocked);
+            return;
+          }
+          if (icState.paused || icState.phase === 'done') {
+            resetCounterState();
+          }
           prefs.workoutMode = 'timer';
           savePrefs();
           renderHomeWorkoutCard();
@@ -3420,7 +3443,8 @@
           const delta = parseFloat(stepBtn.dataset.delta);
           const min = parseFloat(input.min ?? '-Infinity');
           const max = parseFloat(input.max ?? 'Infinity');
-          const cur = parseFloat(input.value || '0');
+          const rawCur = parseFloat(input.value);
+          const cur = Number.isFinite(rawCur) ? rawCur : (Number.isFinite(min) ? min : 0);
           const dec = Math.abs(delta) < 1 ? 10 : 1;
           const next = Math.min(max, Math.max(min, Math.round((cur + delta) * dec) / dec));
           input.value = String(next);
@@ -3580,7 +3604,7 @@
           const w = stage.clientWidth;
           const h = stage.clientHeight;
           if (w <= 0 || h <= 0) return;
-          const maxSquare = Math.max(136, Math.floor(Math.min(w, h) - 2));
+          const maxSquare = Math.max(108, Math.floor(Math.min(w, h) - 4));
           box.style.width = `${maxSquare}px`;
           box.style.height = `${maxSquare}px`;
           box.style.setProperty('--ring-size', `${maxSquare}px`);
