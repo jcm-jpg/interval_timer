@@ -817,11 +817,11 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- 팝업 3: 세팅 저장 / 수정 모달                              -->
+  <!-- 팝업 3: 세팅 저장 / 세부사항 수정 팝업 모달                -->
   <!-- ========================================================= -->
   <div id="saveModalBackdrop" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4">
     <div role="dialog" aria-modal="true" aria-labelledby="modalTitle"
-      class="w-full sm:max-w-[400px] rounded-t-3xl sm:rounded-3xl bg-white dark:bg-[#1e293b] border-t sm:border border-slate-200 dark:border-slate-700 p-5 safe-bottom shadow-2xl">
+      class="w-full sm:max-w-[400px] rounded-t-3xl sm:rounded-3xl bg-white dark:bg-[#1e293b] border-t sm:border border-slate-200 dark:border-slate-700 p-5 safe-bottom shadow-2xl max-h-[90dvh] overflow-y-auto">
       <div class="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-600 mx-auto mb-3 sm:hidden"></div>
 
       <div class="flex items-center justify-between mb-2">
@@ -832,74 +832,119 @@
         <button id="btnModalClose" type="button" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center">✕</button>
       </div>
 
-      <p id="modalSpecPreview" class="text-xs font-semibold text-slate-500 dark:text-slate-400 tabular-nums mb-4">
+      <p id="modalSpecPreview" class="text-xs font-semibold text-slate-500 dark:text-slate-400 tabular-nums mb-3.5">
         12회 · 2.5초 간격 · 휴식 30초 × 3세트
       </p>
 
-      <form id="modalForm" class="flex flex-col gap-3.5">
+      <form id="modalForm" class="flex flex-col gap-3">
         <div>
           <label id="lblModalName" for="modalNameInput" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">세팅 이름</label>
           <input id="modalNameInput" type="text" maxlength="40" required
-            class="w-full px-3.5 py-3 rounded-2xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-bold focus:outline-none focus:border-indigo-500" />
+            class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-bold focus:outline-none focus:border-indigo-500" />
         </div>
 
-        <!-- 저장된 항목 수정 시 세부 수치(횟수/시간/세트 등)도 함께 편집 -->
+        <!-- 저장된 항목 수정 시 세부 수치(횟수/시간/세트 등) 팝업 편집 -->
         <div id="modalEditParamsBox" class="hidden rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 p-3 flex flex-col gap-2">
           <p id="lblModalParamsHeading" class="text-[11px] font-extrabold text-slate-600 dark:text-slate-300">세부 설정 수정</p>
 
-          <div id="modalCounterParams" class="grid grid-cols-2 gap-2">
-            <label class="flex flex-col gap-1 rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700 p-2">
-              <span id="lblModalIcTarget" class="text-[10px] font-bold text-slate-500 dark:text-slate-400">목표 횟수</span>
-              <input id="modalIcTarget" type="number" min="1" max="999" step="1"
-                class="w-full bg-transparent text-sm font-extrabold tabular-nums focus:outline-none" />
-            </label>
-            <label class="flex flex-col gap-1 rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700 p-2">
-              <span id="lblModalIcInterval" class="text-[10px] font-bold text-slate-500 dark:text-slate-400">카운트 간격(초)</span>
-              <input id="modalIcInterval" type="number" min="0.5" max="60" step="0.5"
-                class="w-full bg-transparent text-sm font-extrabold tabular-nums focus:outline-none" />
-            </label>
-            <label class="flex flex-col gap-1 rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700 p-2">
-              <span id="lblModalIcRest" class="text-[10px] font-bold text-slate-500 dark:text-slate-400">세트 간 휴식(초)</span>
-              <input id="modalIcRest" type="number" min="0" max="600" step="1"
-                class="w-full bg-transparent text-sm font-extrabold tabular-nums focus:outline-none" />
-            </label>
-            <label class="flex flex-col gap-1 rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700 p-2">
-              <span id="lblModalIcSets" class="text-[10px] font-bold text-slate-500 dark:text-slate-400">반복 세트</span>
-              <input id="modalIcSets" type="number" min="1" max="99" step="1"
-                class="w-full bg-transparent text-sm font-extrabold tabular-nums focus:outline-none" />
-            </label>
-            <label class="col-span-2 flex items-center justify-between rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700 px-2.5 py-2">
-              <span id="lblModalIcPrep" class="text-[11px] font-bold text-slate-500 dark:text-slate-400">준비 시간(초)</span>
-              <input id="modalIcPrep" type="number" min="0" max="30" step="1"
-                class="w-20 text-right bg-transparent text-sm font-extrabold tabular-nums focus:outline-none" />
-            </label>
+          <!-- 카운터 세부 수정 -->
+          <div id="modalCounterParams" class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700 px-2.5 py-1.5">
+              <label id="lblModalIcTarget" for="modalIcTarget" class="text-xs font-bold text-slate-600 dark:text-slate-300">목표 횟수</label>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-modal-step="modalIcTarget" data-delta="-1" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-700 text-sm font-extrabold text-slate-700 dark:text-slate-200 active:bg-indigo-500 active:text-white transition">−</button>
+                <input id="modalIcTarget" type="number" inputmode="numeric" min="1" max="999" step="1"
+                  class="w-12 text-center bg-transparent text-sm font-extrabold tabular-nums focus:outline-none" />
+                <button type="button" data-modal-step="modalIcTarget" data-delta="1" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-700 text-sm font-extrabold text-slate-700 dark:text-slate-200 active:bg-indigo-500 active:text-white transition">+</button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700 px-2.5 py-1.5">
+              <label id="lblModalIcInterval" for="modalIcInterval" class="text-xs font-bold text-slate-600 dark:text-slate-300">카운트 간격(초)</label>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-modal-step="modalIcInterval" data-delta="-0.5" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-700 text-sm font-extrabold text-slate-700 dark:text-slate-200 active:bg-indigo-500 active:text-white transition">−</button>
+                <input id="modalIcInterval" type="number" inputmode="decimal" min="0.5" max="60" step="0.5"
+                  class="w-12 text-center bg-transparent text-sm font-extrabold tabular-nums focus:outline-none" />
+                <button type="button" data-modal-step="modalIcInterval" data-delta="0.5" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-700 text-sm font-extrabold text-slate-700 dark:text-slate-200 active:bg-indigo-500 active:text-white transition">+</button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700 px-2.5 py-1.5">
+              <label id="lblModalIcRest" for="modalIcRest" class="text-xs font-bold text-slate-600 dark:text-slate-300">세트 간 휴식(초)</label>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-modal-step="modalIcRest" data-delta="-5" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-700 text-sm font-extrabold text-slate-700 dark:text-slate-200 active:bg-indigo-500 active:text-white transition">−</button>
+                <input id="modalIcRest" type="number" inputmode="numeric" min="0" max="600" step="1"
+                  class="w-12 text-center bg-transparent text-sm font-extrabold tabular-nums focus:outline-none" />
+                <button type="button" data-modal-step="modalIcRest" data-delta="5" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-700 text-sm font-extrabold text-slate-700 dark:text-slate-200 active:bg-indigo-500 active:text-white transition">+</button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700 px-2.5 py-1.5">
+              <label id="lblModalIcSets" for="modalIcSets" class="text-xs font-bold text-slate-600 dark:text-slate-300">반복 세트</label>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-modal-step="modalIcSets" data-delta="-1" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-700 text-sm font-extrabold text-slate-700 dark:text-slate-200 active:bg-indigo-500 active:text-white transition">−</button>
+                <input id="modalIcSets" type="number" inputmode="numeric" min="1" max="99" step="1"
+                  class="w-12 text-center bg-transparent text-sm font-extrabold tabular-nums focus:outline-none" />
+                <button type="button" data-modal-step="modalIcSets" data-delta="1" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-700 text-sm font-extrabold text-slate-700 dark:text-slate-200 active:bg-indigo-500 active:text-white transition">+</button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700 px-2.5 py-1.5">
+              <label id="lblModalIcPrep" for="modalIcPrep" class="text-xs font-bold text-slate-600 dark:text-slate-300">준비 시간(초)</label>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-modal-step="modalIcPrep" data-delta="-1" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-700 text-sm font-extrabold text-slate-700 dark:text-slate-200 active:bg-indigo-500 active:text-white transition">−</button>
+                <input id="modalIcPrep" type="number" inputmode="numeric" min="0" max="30" step="1"
+                  class="w-12 text-center bg-transparent text-sm font-extrabold tabular-nums focus:outline-none" />
+                <button type="button" data-modal-step="modalIcPrep" data-delta="1" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-700 text-sm font-extrabold text-slate-700 dark:text-slate-200 active:bg-indigo-500 active:text-white transition">+</button>
+              </div>
+            </div>
           </div>
 
-          <div id="modalTimerParams" class="hidden grid-cols-2 gap-2">
-            <label class="flex flex-col gap-1 rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700 p-2">
-              <span id="lblModalItPrep" class="text-[10px] font-bold text-slate-500 dark:text-slate-400">준비 시간(초)</span>
-              <input id="modalItPrep" type="number" min="0" max="60" step="1"
-                class="w-full bg-transparent text-sm font-extrabold tabular-nums focus:outline-none" />
-            </label>
-            <label class="flex flex-col gap-1 rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700 p-2">
-              <span id="lblModalItWork" class="text-[10px] font-bold text-slate-500 dark:text-slate-400">운동 시간(초)</span>
-              <input id="modalItWork" type="number" min="1" max="3600" step="1"
-                class="w-full bg-transparent text-sm font-extrabold tabular-nums focus:outline-none" />
-            </label>
-            <label class="flex flex-col gap-1 rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700 p-2">
-              <span id="lblModalItRest" class="text-[10px] font-bold text-slate-500 dark:text-slate-400">휴식 시간(초)</span>
-              <input id="modalItRest" type="number" min="0" max="3600" step="1"
-                class="w-full bg-transparent text-sm font-extrabold tabular-nums focus:outline-none" />
-            </label>
-            <label class="flex flex-col gap-1 rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700 p-2">
-              <span id="lblModalItSets" class="text-[10px] font-bold text-slate-500 dark:text-slate-400">반복 세트</span>
-              <input id="modalItSets" type="number" min="1" max="99" step="1"
-                class="w-full bg-transparent text-sm font-extrabold tabular-nums focus:outline-none" />
-            </label>
+          <!-- 타이머 세부 수정 -->
+          <div id="modalTimerParams" class="hidden flex-col gap-1.5">
+            <div class="flex items-center justify-between rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700 px-2.5 py-1.5">
+              <label id="lblModalItPrep" for="modalItPrep" class="text-xs font-bold text-slate-600 dark:text-slate-300">준비 시간(초)</label>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-modal-step="modalItPrep" data-delta="-1" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-700 text-sm font-extrabold text-slate-700 dark:text-slate-200 active:bg-emerald-500 active:text-white transition">−</button>
+                <input id="modalItPrep" type="number" inputmode="numeric" min="0" max="60" step="1"
+                  class="w-12 text-center bg-transparent text-sm font-extrabold tabular-nums focus:outline-none" />
+                <button type="button" data-modal-step="modalItPrep" data-delta="1" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-700 text-sm font-extrabold text-slate-700 dark:text-slate-200 active:bg-emerald-500 active:text-white transition">+</button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700 px-2.5 py-1.5">
+              <label id="lblModalItWork" for="modalItWork" class="text-xs font-bold text-slate-600 dark:text-slate-300">운동 시간(초)</label>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-modal-step="modalItWork" data-delta="-5" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-700 text-sm font-extrabold text-slate-700 dark:text-slate-200 active:bg-emerald-500 active:text-white transition">−</button>
+                <input id="modalItWork" type="number" inputmode="numeric" min="1" max="3600" step="1"
+                  class="w-12 text-center bg-transparent text-sm font-extrabold tabular-nums focus:outline-none" />
+                <button type="button" data-modal-step="modalItWork" data-delta="5" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-700 text-sm font-extrabold text-slate-700 dark:text-slate-200 active:bg-emerald-500 active:text-white transition">+</button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700 px-2.5 py-1.5">
+              <label id="lblModalItRest" for="modalItRest" class="text-xs font-bold text-slate-600 dark:text-slate-300">휴식 시간(초)</label>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-modal-step="modalItRest" data-delta="-5" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-700 text-sm font-extrabold text-slate-700 dark:text-slate-200 active:bg-emerald-500 active:text-white transition">−</button>
+                <input id="modalItRest" type="number" inputmode="numeric" min="0" max="3600" step="1"
+                  class="w-12 text-center bg-transparent text-sm font-extrabold tabular-nums focus:outline-none" />
+                <button type="button" data-modal-step="modalItRest" data-delta="5" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-700 text-sm font-extrabold text-slate-700 dark:text-slate-200 active:bg-emerald-500 active:text-white transition">+</button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700 px-2.5 py-1.5">
+              <label id="lblModalItSets" for="modalItSets" class="text-xs font-bold text-slate-600 dark:text-slate-300">반복 세트</label>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-modal-step="modalItSets" data-delta="-1" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-700 text-sm font-extrabold text-slate-700 dark:text-slate-200 active:bg-emerald-500 active:text-white transition">−</button>
+                <input id="modalItSets" type="number" inputmode="numeric" min="1" max="99" step="1"
+                  class="w-12 text-center bg-transparent text-sm font-extrabold tabular-nums focus:outline-none" />
+                <button type="button" data-modal-step="modalItSets" data-delta="1" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-700 text-sm font-extrabold text-slate-700 dark:text-slate-200 active:bg-emerald-500 active:text-white transition">+</button>
+              </div>
+            </div>
           </div>
         </div>
 
-        <label for="modalFavCheckbox" class="flex items-center justify-between p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/25 cursor-pointer">
+        <label for="modalFavCheckbox" class="flex items-center justify-between p-3 rounded-2xl bg-amber-500/10 border border-amber-500/25 cursor-pointer">
           <div class="flex items-center gap-2">
             <span class="text-amber-400 text-base">★</span>
             <span id="lblModalFavCheck" class="text-xs font-bold text-slate-800 dark:text-slate-100">즐겨찾기에 바로 추가</span>
@@ -907,7 +952,7 @@
           <input id="modalFavCheckbox" type="checkbox" class="w-5 h-5 accent-indigo-500 rounded" />
         </label>
 
-        <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <div class="grid grid-cols-2 gap-2.5 pt-0.5">
           <button id="btnModalCancel" type="button"
             class="py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-600 dark:text-slate-300 transition active:scale-95">
             취소
@@ -999,8 +1044,7 @@
           filterTimer: '타이머',
           savedEmpty: '표시할 저장된 세팅이 없습니다.',
           btnRun: '바로 실행',
-          btnLoad: '수정하기',
-          btnRename: '이름 수정',
+          btnEdit: '수정하기',
           btnDelete: '삭제',
           settingsTitle: '앱 설정',
           setLang: '언어 선택',
@@ -1103,8 +1147,7 @@
           filterTimer: 'Timer',
           savedEmpty: 'No saved routines in this category.',
           btnRun: 'Start Now',
-          btnLoad: 'Edit',
-          btnRename: 'Rename',
+          btnEdit: 'Edit',
           btnDelete: 'Delete',
           settingsTitle: 'Settings',
           setLang: 'Language',
@@ -1147,7 +1190,7 @@
           toastLoaded: (n) => `Loaded '${n}' on Home`,
           toastRun: (n) => `▶ Starting '${n}'!`,
           toastSaved: (n) => `Saved '${n}'`,
-          toastRenamed: 'Routine renamed',
+          toastRenamed: 'Saved setting updated',
           toastDeleted: 'Routine deleted',
           toastFavOn: '★ Added to Favorites',
           toastFavOff: 'Removed from Favorites'
@@ -1255,6 +1298,11 @@
         return I18N[prefs.lang];
       }
 
+      function safeNum(val, fallback) {
+        const n = Number(val);
+        return Number.isFinite(n) ? n : fallback;
+      }
+
       /* ==============================================================
        * 2. 사운드(GainNode 볼륨 연동), TTS, 햅틱, Wake Lock, 토스트
        * ============================================================== */
@@ -1311,7 +1359,6 @@
         } catch (_) {}
       }
 
-      // iOS Safari 사용자 터치 시 오디오 및 TTS 엔진 활성화
       function primeIosMediaOnTouch() {
         unlockAudio();
         if (prefs.voiceEnabled && 'speechSynthesis' in window) {
@@ -1383,13 +1430,17 @@
           u.rate = rate;
           u.volume = Math.min(1, Math.max(0, prefs.volume));
 
+          let flushed = false;
           const flushFollowup = () => {
+            if (flushed) return;
+            flushed = true;
             if (activeUtteranceRef === u) activeUtteranceRef = null;
             clearTimeout(queuedFollowupTimer);
+            queuedFollowupTimer = null;
             if (queuedFollowupSpeech) {
               const nextItem = queuedFollowupSpeech;
               queuedFollowupSpeech = null;
-              setTimeout(() => speak(nextItem.text, nextItem.rate, { deferUntilCurrentEnds: false }), 160);
+              setTimeout(() => speak(nextItem.text, nextItem.rate, { deferUntilCurrentEnds: false }), 140);
             }
           };
 
@@ -1401,14 +1452,14 @@
             synth.resume();
           }
 
-          if (queuedFollowupSpeech) {
-            const estMs = Math.max(600, Math.min(2200, text.length * 190));
-            queuedFollowupTimer = setTimeout(flushFollowup, estMs);
-          }
+          // WebView 폴리필 또는 iOS에서 onend가 누락될 경우를 대비한 안전 폴백 타이머
+          const estMs = Math.max(650, Math.min(2200, text.length * 190));
+          clearTimeout(queuedFollowupTimer);
+          queuedFollowupTimer = setTimeout(flushFollowup, estMs);
         } catch (_) {}
       }
 
-      // 마지막 카운트 숫자(예: '10')가 휴식/완료 안내로 즉시 잘리지 않도록 순차 발화 지원
+      // 마지막 카운트 숫자(예: '10')가 직전 음성 취소 직후 대기 중일 때도 휴식/완료 안내에 덮어씌워지지 않도록 보장
       function speak(text, rate = 1.1, options = {}) {
         if (!prefs.voiceEnabled || prefs.volume <= 0.001 || !('speechSynthesis' in window)) return;
         const message = String(text || '').trim();
@@ -1418,26 +1469,28 @@
 
         try {
           const synth = window.speechSynthesis;
+          const isBusyOrScheduled =
+            ttsWatchdogTimer !== null ||
+            activeUtteranceRef !== null ||
+            Boolean(synth.speaking) ||
+            Boolean(synth.pending);
 
-          if (deferUntilCurrentEnds && (activeUtteranceRef !== null || synth.speaking || synth.pending)) {
+          if (deferUntilCurrentEnds && isBusyOrScheduled) {
             queuedFollowupSpeech = { text: message, rate };
-            clearTimeout(queuedFollowupTimer);
-            queuedFollowupTimer = setTimeout(() => {
-              if (queuedFollowupSpeech) {
-                const nextItem = queuedFollowupSpeech;
-                queuedFollowupSpeech = null;
-                activeUtteranceRef = null;
-                speakNowRaw(nextItem.text, nextItem.rate);
-              }
-            }, 1300);
             return;
           }
 
           clearQueuedFollowupSpeech();
           clearTimeout(ttsWatchdogTimer);
+          ttsWatchdogTimer = null;
+          activeUtteranceRef = null;
+
           if (synth.speaking || synth.pending) {
             synth.cancel();
-            ttsWatchdogTimer = setTimeout(() => speakNowRaw(message, rate), 40);
+            ttsWatchdogTimer = setTimeout(() => {
+              ttsWatchdogTimer = null;
+              speakNowRaw(message, rate);
+            }, 40);
           } else {
             speakNowRaw(message, rate);
           }
@@ -1663,7 +1716,6 @@
         const reps = Math.max(1, icConfig.targetReps);
         const interval = Math.max(0.5, icConfig.intervalSec);
         const rest = Math.max(0, icConfig.restSec);
-        const prep = Math.max(0, icConfig.prepSec);
 
         if (icState.phase === 'done') return 0;
         if (icState.phase === 'idle') return getIcTotalDuration();
@@ -1698,7 +1750,6 @@
         const sets = Math.max(1, itConfig.sets);
         const work = Math.max(1, itConfig.workSec);
         const rest = Math.max(0, itConfig.restSec);
-        const prep = Math.max(0, itConfig.prepSec);
 
         if (itState.phase === 'done') return 0;
         if (itState.phase === 'idle') return getItTotalDuration();
@@ -1815,12 +1866,13 @@
         itState.phaseDuration = 1;
         itState.elapsedWorkout = 0;
         itState.lastAnnouncedSecond = null;
+        clearQueuedFollowupSpeech();
         updateItSummaryUI();
         syncWakeLock();
         renderHomeWorkoutCard();
       }
 
-      function readCounterInputs() {
+      function readCounterInputs(normalizeFields = false) {
         const target = parseInt(document.getElementById('icInputTarget').value, 10);
         const interval = parseFloat(document.getElementById('icInputInterval').value);
         const rest = parseInt(document.getElementById('icInputRest').value, 10);
@@ -1833,6 +1885,7 @@
         icConfig.sets = Number.isFinite(sets) ? Math.min(99, Math.max(1, sets)) : 3;
         icConfig.prepSec = Number.isFinite(prep) ? Math.min(30, Math.max(0, prep)) : 3;
 
+        if (normalizeFields) writeCounterInputs();
         if (!icState.running && !icState.paused) {
           resetCounterState();
         }
@@ -1840,7 +1893,7 @@
         renderHomeWorkoutCard();
       }
 
-      function readTimerInputs() {
+      function readTimerInputs(normalizeFields = false) {
         const prep = parseInt(document.getElementById('itInputPrep').value, 10);
         const work = parseInt(document.getElementById('itInputWork').value, 10);
         const rest = parseInt(document.getElementById('itInputRest').value, 10);
@@ -1851,6 +1904,7 @@
         itConfig.restSec = Number.isFinite(rest) ? Math.min(3600, Math.max(0, rest)) : 10;
         itConfig.sets = Number.isFinite(sets) ? Math.min(99, Math.max(1, sets)) : 8;
 
+        if (normalizeFields) writeTimerInputs();
         if (!itState.running && !itState.paused) {
           resetTimerState();
         }
@@ -2543,21 +2597,21 @@
       function applyRoutineToConfig(item) {
         if (item.mode === 'counter') {
           const s = item.settings || {};
-          icConfig.targetReps = Math.min(999, Math.max(1, Number(s.targetReps) || 12));
-          icConfig.intervalSec = Math.min(60, Math.max(0.5, Number(s.intervalSec) || 2.5));
-          icConfig.restSec = Math.min(600, Math.max(0, Number(s.restSec) || 30));
-          icConfig.sets = Math.min(99, Math.max(1, Number(s.sets) || 3));
-          icConfig.prepSec = Math.min(30, Math.max(0, Number(s.prepSec) || 3));
+          icConfig.targetReps = Math.min(999, Math.max(1, safeNum(s.targetReps, 12)));
+          icConfig.intervalSec = Math.min(60, Math.max(0.5, safeNum(s.intervalSec, 2.5)));
+          icConfig.restSec = Math.min(600, Math.max(0, safeNum(s.restSec, 30)));
+          icConfig.sets = Math.min(99, Math.max(1, safeNum(s.sets, 3)));
+          icConfig.prepSec = Math.min(30, Math.max(0, safeNum(s.prepSec, 3)));
           prefs.workoutMode = 'counter';
           savePrefs();
           writeCounterInputs();
           resetCounterState();
         } else {
           const s = item.settings || {};
-          itConfig.prepSec = Math.min(60, Math.max(0, Number(s.prepSec) || 5));
-          itConfig.workSec = Math.min(3600, Math.max(1, Number(s.workSec) || 20));
-          itConfig.restSec = Math.min(3600, Math.max(0, Number(s.restSec) || 10));
-          itConfig.sets = Math.min(99, Math.max(1, Number(s.sets) || 8));
+          itConfig.prepSec = Math.min(60, Math.max(0, safeNum(s.prepSec, 5)));
+          itConfig.workSec = Math.min(3600, Math.max(1, safeNum(s.workSec, 20)));
+          itConfig.restSec = Math.min(3600, Math.max(0, safeNum(s.restSec, 10)));
+          itConfig.sets = Math.min(99, Math.max(1, safeNum(s.sets, 8)));
           prefs.workoutMode = 'timer';
           savePrefs();
           writeTimerInputs();
@@ -2597,7 +2651,7 @@
         item.favorite = !item.favorite;
         saveRoutines();
         renderAllLists();
-        triggerHaptic(15);
+        triggerHaptic(12);
         showToast(item.favorite ? t().toastFavOn : t().toastFavOff);
       }
 
@@ -2743,16 +2797,12 @@
                   class="flex-1 py-2 px-3 rounded-xl ${runBtnCls} text-xs font-extrabold transition active:scale-95">
                   ▶ ${u.btnRun}
                 </button>
-                <button type="button" data-load-id="${escapeHtml(item.id)}"
-                  class="py-2 px-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-700 dark:text-slate-200 transition active:scale-95">
-                  ${u.btnLoad}
-                </button>
-                <button type="button" data-rename-id="${escapeHtml(item.id)}"
-                  class="py-2 px-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-600 dark:text-slate-300 transition active:scale-95">
-                  ${u.btnRename}
+                <button type="button" data-edit-id="${escapeHtml(item.id)}"
+                  class="py-2 px-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 transition active:scale-95">
+                  ${u.btnEdit}
                 </button>
                 <button type="button" data-delete-id="${escapeHtml(item.id)}"
-                  class="py-2 px-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-[11px] font-bold text-rose-600 dark:text-rose-400 transition active:scale-95">
+                  class="py-2 px-3 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-xs font-bold text-rose-600 dark:text-rose-400 transition active:scale-95">
                   ${u.btnDelete}
                 </button>
               </div>
@@ -2821,16 +2871,57 @@
       }
 
       /* ==============================================================
-       * 7. 저장/수정 모달, 설정 팝업, 공유 & 5점 리뷰
+       * 7. 저장/수정 팝업 모달, 설정 팝업, 공유 & 5점 리뷰
        * ============================================================== */
+      function readModalCounterSettings() {
+        const targetReps = parseInt(document.getElementById('modalIcTarget').value, 10);
+        const intervalSec = parseFloat(document.getElementById('modalIcInterval').value);
+        const restSec = parseInt(document.getElementById('modalIcRest').value, 10);
+        const sets = parseInt(document.getElementById('modalIcSets').value, 10);
+        const prepSec = parseInt(document.getElementById('modalIcPrep').value, 10);
+
+        return {
+          targetReps: Math.min(999, Math.max(1, Number.isFinite(targetReps) ? targetReps : 12)),
+          intervalSec: Math.min(60, Math.max(0.5, Number.isFinite(intervalSec) ? Math.round(intervalSec * 10) / 10 : 2.5)),
+          restSec: Math.min(600, Math.max(0, Number.isFinite(restSec) ? restSec : 0)),
+          sets: Math.min(99, Math.max(1, Number.isFinite(sets) ? sets : 3)),
+          prepSec: Math.min(30, Math.max(0, Number.isFinite(prepSec) ? prepSec : 0))
+        };
+      }
+
+      function readModalTimerSettings() {
+        const prepSec = parseInt(document.getElementById('modalItPrep').value, 10);
+        const workSec = parseInt(document.getElementById('modalItWork').value, 10);
+        const restSec = parseInt(document.getElementById('modalItRest').value, 10);
+        const sets = parseInt(document.getElementById('modalItSets').value, 10);
+
+        return {
+          prepSec: Math.min(60, Math.max(0, Number.isFinite(prepSec) ? prepSec : 0)),
+          workSec: Math.min(3600, Math.max(1, Number.isFinite(workSec) ? workSec : 20)),
+          restSec: Math.min(3600, Math.max(0, Number.isFinite(restSec) ? restSec : 0)),
+          sets: Math.min(99, Math.max(1, Number.isFinite(sets) ? sets : 8))
+        };
+      }
+
+      function refreshEditModalSpecPreview() {
+        if (modalMode !== 'edit') return;
+        const previewSettings = pendingSaveMode === 'counter'
+          ? readModalCounterSettings()
+          : readModalTimerSettings();
+        document.getElementById('modalSpecPreview').textContent = formatRoutineSummary({
+          mode: pendingSaveMode,
+          settings: previewSettings
+        });
+      }
+
       function openSaveModal(mode) {
         const u = t();
         pendingSaveMode = mode;
         modalMode = 'create';
         editingRoutineId = null;
 
-        if (mode === 'counter') readCounterInputs();
-        else readTimerInputs();
+        if (mode === 'counter') readCounterInputs(true);
+        else readTimerInputs(true);
 
         const tag = document.getElementById('modalModeTag');
         tag.textContent = mode === 'counter' ? u.typeCounter : u.typeTimer;
@@ -2863,11 +2954,11 @@
         setTimeout(() => document.getElementById('modalNameInput').focus(), 60);
       }
 
-      function openRenameModal(id) {
+      function openEditModal(id) {
         const item = routines.find((r) => r.id === id);
         if (!item) return;
         const u = t();
-        modalMode = 'rename';
+        modalMode = 'edit';
         editingRoutineId = id;
         pendingSaveMode = item.mode;
 
@@ -2890,60 +2981,36 @@
 
         if (isCounter) {
           cBox.classList.remove('hidden');
-          cBox.classList.add('grid');
+          cBox.classList.add('flex');
           tBox.classList.add('hidden');
-          tBox.classList.remove('grid');
+          tBox.classList.remove('flex');
           const s = item.settings || {};
-          document.getElementById('modalIcTarget').value = Number(s.targetReps) || 12;
-          document.getElementById('modalIcInterval').value = Number(s.intervalSec) || 2.5;
-          document.getElementById('modalIcRest').value = Number(s.restSec) ?? 30;
-          document.getElementById('modalIcSets').value = Number(s.sets) || 3;
-          document.getElementById('modalIcPrep').value = Number(s.prepSec) ?? 3;
+          document.getElementById('modalIcTarget').value = safeNum(s.targetReps, 12);
+          document.getElementById('modalIcInterval').value = safeNum(s.intervalSec, 2.5);
+          document.getElementById('modalIcRest').value = safeNum(s.restSec, 30);
+          document.getElementById('modalIcSets').value = safeNum(s.sets, 3);
+          document.getElementById('modalIcPrep').value = safeNum(s.prepSec, 3);
         } else {
           tBox.classList.remove('hidden');
-          tBox.classList.add('grid');
+          tBox.classList.add('flex');
           cBox.classList.add('hidden');
-          cBox.classList.remove('grid');
+          cBox.classList.remove('flex');
           const s = item.settings || {};
-          document.getElementById('modalItPrep').value = Number(s.prepSec) ?? 5;
-          document.getElementById('modalItWork').value = Number(s.workSec) || 20;
-          document.getElementById('modalItRest').value = Number(s.restSec) ?? 10;
-          document.getElementById('modalItSets').value = Number(s.sets) || 8;
+          document.getElementById('modalItPrep').value = safeNum(s.prepSec, 5);
+          document.getElementById('modalItWork').value = safeNum(s.workSec, 20);
+          document.getElementById('modalItRest').value = safeNum(s.restSec, 10);
+          document.getElementById('modalItSets').value = safeNum(s.sets, 8);
         }
 
-        const refreshModalPreview = () => {
-          const previewSettings = isCounter
-            ? {
-                targetReps: Math.min(999, Math.max(1, parseInt(document.getElementById('modalIcTarget').value, 10) || 12)),
-                intervalSec: Math.min(60, Math.max(0.5, Math.round((parseFloat(document.getElementById('modalIcInterval').value) || 2.5) * 10) / 10)),
-                restSec: Math.min(600, Math.max(0, parseInt(document.getElementById('modalIcRest').value, 10) || 0)),
-                sets: Math.min(99, Math.max(1, parseInt(document.getElementById('modalIcSets').value, 10) || 3)),
-                prepSec: Math.min(30, Math.max(0, parseInt(document.getElementById('modalIcPrep').value, 10) || 0))
-              }
-            : {
-                prepSec: Math.min(60, Math.max(0, parseInt(document.getElementById('modalItPrep').value, 10) || 0)),
-                workSec: Math.min(3600, Math.max(1, parseInt(document.getElementById('modalItWork').value, 10) || 20)),
-                restSec: Math.min(3600, Math.max(0, parseInt(document.getElementById('modalItRest').value, 10) || 0)),
-                sets: Math.min(99, Math.max(1, parseInt(document.getElementById('modalItSets').value, 10) || 8))
-              };
-          document.getElementById('modalSpecPreview').textContent = formatRoutineSummary({
-            mode: item.mode,
-            settings: previewSettings
-          });
-        };
-
-        editBox.oninput = refreshModalPreview;
-        refreshModalPreview();
+        refreshEditModalSpecPreview();
 
         const backdrop = document.getElementById('saveModalBackdrop');
         backdrop.classList.remove('hidden');
         backdrop.classList.add('flex');
-        setTimeout(() => document.getElementById('modalNameInput').focus(), 60);
       }
 
       function closeSaveModal() {
         document.getElementById('modalEditParamsBox').classList.add('hidden');
-        document.getElementById('modalEditParamsBox').oninput = null;
         const backdrop = document.getElementById('saveModalBackdrop');
         backdrop.classList.add('hidden');
         backdrop.classList.remove('flex');
@@ -3220,6 +3287,16 @@
           });
         });
 
+        // 카운터/타이머 탭 숫자 직접 입력 시 설정 및 홈 화면 즉시 동기화
+        ['icInputTarget', 'icInputInterval', 'icInputRest', 'icInputSets', 'icInputPrep'].forEach((id) => {
+          const el = document.getElementById(id);
+          el.addEventListener('change', () => readCounterInputs(true));
+        });
+        ['itInputPrep', 'itInputWork', 'itInputRest', 'itInputSets'].forEach((id) => {
+          const el = document.getElementById(id);
+          el.addEventListener('change', () => readTimerInputs(true));
+        });
+
         document.getElementById('btnHomeManageFav').addEventListener('click', () => {
           currentFilter = 'favorites';
           renderSavedList();
@@ -3284,22 +3361,21 @@
           else stepTimerPrev();
         });
 
-        ['icInputTarget', 'icInputInterval', 'icInputRest', 'icInputSets', 'icInputPrep'].forEach((id) => {
-          document.getElementById(id).addEventListener('change', readCounterInputs);
+        document.getElementById('btnSaveCounterSetting').addEventListener('click', () => {
+          readCounterInputs(true);
+          openSaveModal('counter');
         });
-        ['itInputPrep', 'itInputWork', 'itInputRest', 'itInputSets'].forEach((id) => {
-          document.getElementById(id).addEventListener('change', readTimerInputs);
+        document.getElementById('btnSaveTimerSetting').addEventListener('click', () => {
+          readTimerInputs(true);
+          openSaveModal('timer');
         });
-
-        document.getElementById('btnSaveCounterSetting').addEventListener('click', () => openSaveModal('counter'));
-        document.getElementById('btnSaveTimerSetting').addEventListener('click', () => openSaveModal('timer'));
         document.getElementById('btnStartCounterOnHome').addEventListener('click', () => {
-          readCounterInputs();
+          readCounterInputs(true);
           switchTab(0, true);
           startCounterWorkout();
         });
         document.getElementById('btnStartTimerOnHome').addEventListener('click', () => {
-          readTimerInputs();
+          readTimerInputs(true);
           switchTab(0, true);
           startTimerWorkout();
         });
@@ -3314,15 +3390,13 @@
           });
         });
 
+        // 저장된 목록 이벤트: 바로 실행 / 수정하기(세부사항 팝업) / 삭제 / 즐겨찾기 / 순서 이동
         document.getElementById('savedListContainer').addEventListener('click', (e) => {
           const runBtn = e.target.closest('[data-run-id]');
           if (runBtn) { runRoutineImmediately(runBtn.dataset.runId); return; }
 
-          const loadBtn = e.target.closest('[data-load-id]');
-          if (loadBtn) { loadRoutineOntoHome(loadBtn.dataset.loadId); return; }
-
-          const renameBtn = e.target.closest('[data-rename-id]');
-          if (renameBtn) { openRenameModal(renameBtn.dataset.renameId); return; }
+          const editBtn = e.target.closest('[data-edit-id]');
+          if (editBtn) { openEditModal(editBtn.dataset.editId); return; }
 
           const delBtn = e.target.closest('[data-delete-id]');
           if (delBtn) { deleteRoutine(delBtn.dataset.deleteId); return; }
@@ -3336,6 +3410,25 @@
           const downBtn = e.target.closest('[data-move-down]');
           if (downBtn) { moveRoutine(downBtn.dataset.moveDown, 1); }
         });
+
+        // 수정 팝업 내부 +/- 버튼 및 직접 입력 미리보기 갱신
+        document.getElementById('modalEditParamsBox').addEventListener('click', (e) => {
+          const stepBtn = e.target.closest('[data-modal-step]');
+          if (!stepBtn) return;
+          const input = document.getElementById(stepBtn.dataset.modalStep);
+          if (!input) return;
+          const delta = parseFloat(stepBtn.dataset.delta);
+          const min = parseFloat(input.min ?? '-Infinity');
+          const max = parseFloat(input.max ?? 'Infinity');
+          const cur = parseFloat(input.value || '0');
+          const dec = Math.abs(delta) < 1 ? 10 : 1;
+          const next = Math.min(max, Math.max(min, Math.round((cur + delta) * dec) / dec));
+          input.value = String(next);
+          triggerHaptic(10);
+          refreshEditModalSpecPreview();
+        });
+
+        document.getElementById('modalEditParamsBox').addEventListener('input', refreshEditModalSpecPreview);
 
         document.getElementById('modalForm').addEventListener('submit', (e) => {
           e.preventDefault();
@@ -3361,27 +3454,19 @@
             renderAllLists();
             closeSaveModal();
             showToast(t().toastSaved(cleanName));
-          } else if (modalMode === 'rename' && editingRoutineId) {
+          } else if (modalMode === 'edit' && editingRoutineId) {
             const target = routines.find((r) => r.id === editingRoutineId);
             if (target) {
               target.name = cleanName;
               target.customRenamed = true;
               target.favorite = isFav;
-              if (target.mode === 'counter') {
-                target.settings = {
-                  targetReps: Math.min(999, Math.max(1, parseInt(document.getElementById('modalIcTarget').value, 10) || 12)),
-                  intervalSec: Math.min(60, Math.max(0.5, Math.round((parseFloat(document.getElementById('modalIcInterval').value) || 2.5) * 10) / 10)),
-                  restSec: Math.min(600, Math.max(0, parseInt(document.getElementById('modalIcRest').value, 10) || 0)),
-                  sets: Math.min(99, Math.max(1, parseInt(document.getElementById('modalIcSets').value, 10) || 3)),
-                  prepSec: Math.min(30, Math.max(0, parseInt(document.getElementById('modalIcPrep').value, 10) || 0))
-                };
-              } else {
-                target.settings = {
-                  prepSec: Math.min(60, Math.max(0, parseInt(document.getElementById('modalItPrep').value, 10) || 0)),
-                  workSec: Math.min(3600, Math.max(1, parseInt(document.getElementById('modalItWork').value, 10) || 20)),
-                  restSec: Math.min(3600, Math.max(0, parseInt(document.getElementById('modalItRest').value, 10) || 0)),
-                  sets: Math.min(99, Math.max(1, parseInt(document.getElementById('modalItSets').value, 10) || 8))
-                };
+              target.settings = target.mode === 'counter'
+                ? readModalCounterSettings()
+                : readModalTimerSettings();
+
+              // 운동 중이 아닐 때는 수정된 값을 홈/설정 화면에도 자동 동기화
+              if (!icState.running && !icState.paused && !itState.running && !itState.paused) {
+                applyRoutineToConfig(target);
               }
               saveRoutines();
               renderAllLists();
